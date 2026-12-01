@@ -1,9 +1,11 @@
-const route = new URLSearchParams(location.search).get('page');
-const base = import.meta.env.BASE_URL;
-const home = base !== '/' ? !route : location.pathname === '/';
-// Keep separate import sites so Vite associates each page with its own CSS.
-const loaders = {
-  home: () => import('./premium.js'),
-  internal: () => import('./main.js'),
-};
-loaders[home ? 'home' : 'internal']();
+import { base, bindMenu, page } from './site-navigation.js';
+
+const importedRoute = location.hash.match(/^#page=(parts|truckrepairs|cargotransportation|contacts|privacy)$/)?.[1];
+const { signal } = new AbortController();
+if (importedRoute && location.pathname === base) {
+  location.replace(page(importedRoute));
+} else if (document.querySelector('.film-stage')) {
+  import('./premium.js').then(({ mountHome }) => mountHome(signal));
+} else {
+  bindMenu(signal);
+}

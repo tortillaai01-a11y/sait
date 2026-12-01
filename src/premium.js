@@ -1,154 +1,210 @@
-import "./premium.css";
+import { bindChapterNavigation } from './chapter-navigation.js';
+import { chapters, filmPosition } from './cinematic-timeline.js';
+import { bindMasterFilm } from './master-film.js';
+import { bindMenu, imageUrl, logo, page, siteHeader, videoUrl } from './site-navigation.js';
+import { address, company } from './company.js';
+import { newsSection } from './news.js';
 
-const base = import.meta.env.BASE_URL || "/";
-const asset = (name) => base + "images/" + name;
-const page = (name) => base === "/" ? "/" + name : base + "?page=" + name;
-const partsPhoto = "https://unsplash.com/photos/CcN73HBXNkU/download?force=true&w=1800";
-const repairPhoto = "https://unsplash.com/photos/erWc6mrOq_I/download?force=true&w=1800";
+const { servicePhone, cargoPhone, telegram, email } = company;
 
-document.getElementById("app").innerHTML = [
-  '<a class="skip" href="#story">Перейти к содержанию</a>',
-  '<div class="page-progress" aria-hidden="true"><span></span></div>',
-  '<header class="masthead"><a class="wordmark" href="#intro" aria-label="КОМ-АВТО — к началу">',
-  '<img src="' + asset("logo-white.png") + '" alt="" width="68" height="46"><span>КОМ-АВТО</span></a>',
-  '<nav class="topnav" id="main-nav" aria-label="Разделы сайта">',
-  '<a href="#parts">01 / ЗАПЧАСТИ</a><a href="#service">02 / СЕРВИС</a><a href="#cargo">03 / ПЕРЕВОЗКИ</a>',
-  '<a class="contact-nav" href="#contacts">КОНТАКТЫ ↗</a></nav>',
-  '<button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button></header>',
-  '<main id="story">',
-  '<section class="chapter intro" id="intro" data-scene="intro" aria-labelledby="intro-title">',
-  '<div class="stage intro-stage">',
-  '<div class="intro-glow" aria-hidden="true"></div><div class="intro-lines" aria-hidden="true"></div>',
-  '<div class="intro-emblem" aria-hidden="true"><span class="outer-orbit"></span><span class="inner-orbit"></span>',
-  '<img src="' + asset("logo-white.png") + '" alt=""></div>',
-  '<div class="scene-index"><span>КОМ-АВТО / 00</span><span>ТЕХНИКА. ТОЧНОСТЬ. ДВИЖЕНИЕ.</span></div>',
-  '<div class="intro-copy"><p class="eyebrow">ТРИ НАПРАВЛЕНИЯ. ОДНА КОМПАНИЯ.</p>',
-  '<h1 id="intro-title">ОТ ДЕТАЛИ<span class="h1-second">ДО ДОРОГИ<span class="dot">.</span></span></h1>',
-  '<p>Запчасти, грузовой сервис и грузоперевозки. Всё начинается с надёжной техники.</p>',
-  '<a class="text-action" href="#parts">СМОТРЕТЬ ИСТОРИЮ <span>↘</span></a></div>',
-  '<div class="scroll-hint" aria-hidden="true">ПРОКРУТИТЕ ВНИЗ <span>↓</span></div>',
-  '</div></section>',
-  '<section class="chapter parts" id="parts" data-scene="parts" aria-labelledby="parts-title">',
-  '<div class="stage photo-stage"><div class="scene-image parts-image">',
-  '<img src="' + partsPhoto + '" alt="Детали и механизмы грузового двигателя" loading="lazy" decoding="async">',
-  '</div><div class="scene-fallback gear-a" aria-hidden="true">⚙</div>',
-  '<div class="photo-shade"></div><div class="scanline" aria-hidden="true"></div>',
-  '<div class="scene-index"><span>КОМ-АВТО / 01</span><span>ТОЧНОСТЬ В КАЖДОЙ ДЕТАЛИ</span></div>',
-  '<div class="scene-content"><p class="eyebrow">01 / ЗАПЧАСТИ</p>',
-  '<h2 id="parts-title">ТОЧНОСТЬ<br><em>В ДЕТАЛЯХ.</em></h2>',
-  '<p>Двигатель, трансмиссия, тормоза, ходовая. Подберём то, что нужно именно вашей машине.</p>',
-  '<a class="scene-cta" href="tel:+79200140062">ПОДОБРАТЬ ЗАПЧАСТЬ <span>↗</span></a></div>',
-  '<div class="chapter-meter"><span>01</span><div><i></i></div><span>03</span></div>',
-  '</div></section>',
-  '<section class="chapter service" id="service" data-scene="service" aria-labelledby="service-title">',
-  '<div class="stage photo-stage"><div class="scene-image service-image">',
-  '<img src="' + repairPhoto + '" alt="Механик проводит диагностику двигателя в мастерской" loading="lazy" decoding="async">',
-  '</div><div class="service-sparks" aria-hidden="true"></div>',
-  '<div class="photo-shade"></div><div class="scanline" aria-hidden="true"></div>',
-  '<div class="scene-index"><span>КОМ-АВТО / 02</span><span>ТЕХНИКА ДОЛЖНА РАБОТАТЬ</span></div>',
-  '<div class="scene-content"><p class="eyebrow">02 / ГРУЗОВОЙ СЕРВИС</p>',
-  '<h2 id="service-title">СИЛА<br><em>В РЕМОНТЕ.</em></h2>',
-  '<p>Профессиональный подход к обслуживанию и ремонту грузовой техники в Арзамасе.</p>',
-  '<a class="scene-cta" href="tel:+79200140062">ЗАПИСАТЬСЯ В СЕРВИС <span>↗</span></a>',
-  '<a class="secondary-link" href="' + page("truckrepairs") + '">УЗНАТЬ О СЕРВИСЕ ↗</a></div>',
-  '<div class="chapter-meter"><span>02</span><div><i></i></div><span>03</span></div>',
-  '</div></section>',
-  '<section class="chapter cargo" id="cargo" data-scene="cargo" aria-labelledby="cargo-title">',
-  '<div class="stage photo-stage"><div class="scene-image cargo-image">',
-  '<picture><source srcset="' + asset("hero-truck.webp") + '" type="image/webp">',
-  '<img src="' + asset("hero-truck.png") + '" alt="Фура КОМ-АВТО движется навстречу камере по мокрой трассе на закате" loading="eager" fetchpriority="high" width="1424" height="800"></picture>',
-  '</div><div class="cargo-light" aria-hidden="true"></div>',
-  '<div class="photo-shade"></div><div class="scene-index"><span>КОМ-АВТО / 03</span><span>ДОРОГА ПРОДОЛЖАЕТСЯ</span></div>',
-  '<div class="scene-content"><p class="eyebrow">03 / ГРУЗОПЕРЕВОЗКИ</p>',
-  '<h2 id="cargo-title">ГОТОВЫ<br><em>К ДОРОГЕ.</em></h2>',
-  '<p>Грузоперевозки по России и СНГ. Подбираем транспорт и маршрут под вашу задачу.</p>',
-  '<a class="scene-cta" href="tel:+79202933359">РАССЧИТАТЬ ПЕРЕВОЗКУ <span>↗</span></a>',
-  '<a class="secondary-link" href="' + page("cargotransportation") + '">О ПЕРЕВОЗКАХ ↗</a></div>',
-  '<div class="chapter-meter"><span>03</span><div><i></i></div><span>03</span></div>',
-  '</div></section>',
-  '<section class="final-section" id="contacts">',
-  '<div class="final-mark"><img src="' + asset("logo-white.png") + '" alt="Оригинальный логотип КОМ-АВТО"></div>',
-  '<p class="eyebrow">КОМ-АВТО / ВСЕГДА НА СВЯЗИ</p><h2>ЕСТЬ ЗАДАЧА?<br><em>ОБСУДИМ.</em></h2>',
-  '<div class="final-grid"><a href="tel:+79200140062"><span>ЗАПЧАСТИ / СЕРВИС</span><strong>+7 (920) 014-00-62</strong><i>↗</i></a>',
-  '<a href="tel:+79202933359"><span>ГРУЗОПЕРЕВОЗКИ</span><strong>+7 (920) 293-33-59</strong><i>↗</i></a>',
-  '<a href="https://t.me/Kom_Avto"><span>TELEGRAM</span><strong>НАПИСАТЬ НАМ</strong><i>↗</i></a></div>',
-  '<footer><span>© ' + new Date().getFullYear() + ' КОМ-АВТО</span><span>АРЗАМАС · РОССИЯ</span>',
-  '<a href="' + page("contacts") + '">ВСЕ КОНТАКТЫ</a><a href="' + page("privacy") + '">КОНФИДЕНЦИАЛЬНОСТЬ</a></footer>',
-  '</section></main>'
-].join("");
+const scenes = [
+  {
+    id: 'parts', nav: 'Запчасти', label: 'Запчасти для грузовиков',
+    title: 'Нужна конкретная<br><em>деталь — не похожая</em>',
+    text: 'Ошибка в подборе стоит времени. Пришлите VIN, артикул или фото маркировки — поможем подобрать деталь для вашего грузовика',
+    image: 'parts.webp', alt: 'Турбокомпрессор грузового двигателя крупным планом', anchor: 'Подобрать запчасть', href: servicePhone.href,
+    details: 'parts',
+  },
+  {
+    id: 'service', nav: 'Сервис', label: 'Грузовой автосервис',
+    title: 'Когда машина стоит,<br><em>работа тоже стоит</em>',
+    text: 'Выясним причину неисправности и согласуем ремонт. Обслуживаем грузовики в Арзамасе, при необходимости обсудим выезд',
+    image: 'service.webp', alt: 'Механик работает с двигателем грузового автомобиля', anchor: 'Записаться в сервис', href: servicePhone.href,
+    details: 'truckrepairs',
+  },
+  {
+    id: 'cargo', nav: 'Перевозки', label: 'Грузоперевозки',
+    title: 'Сначала задача,<br><em>потом машина</em>',
+    text: 'Подберём транспорт для рейса по России или СНГ. Учтём маршрут, вес, сроки и условия перевозки груза',
+    image: 'hero-truck.webp', alt: 'Грузовой тягач с полуприцепом на трассе на закате', anchor: 'Рассчитать перевозку', href: cargoPhone.href,
+    details: 'cargotransportation',
+  },
+];
+const number = (index) => String(index + 1).padStart(2, '0');
+const total = String(scenes.length).padStart(2, '0');
 
-const chapters = Array.from(document.querySelectorAll(".chapter"));
-const progressBar = document.querySelector(".page-progress span");
-const menu = document.querySelector(".nav-toggle");
-const nav = document.querySelector(".topnav");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let ticking = false;
-
-function clamp(value, min = 0, max = 1) {
-  return Math.max(min, Math.min(max, value));
+export function renderHome(posts) {
+  return `
+    <a class="skip-link" href="#story">Перейти к содержанию</a>
+    ${siteHeader()}
+    <main id="story" tabindex="-1">
+      <section class="film" id="x-directions" aria-label="От детали до дороги">
+        <div class="film-stage" tabindex="-1">
+          <div class="photography">
+            ${scenes.map(({ id, image, alt }, index) => `
+              <picture class="image-layer photo-${id}">
+                <source media="(max-width: 600px)" srcset="${imageUrl(image.replace('.webp', '-detail-mobile.webp'))}">
+                <img src="${imageUrl(image)}" ${index === 0 ? 'fetchpriority="high"' : 'fetchpriority="low" decoding="async"'} alt="${alt}">
+              </picture>`).join('')}
+            <video class="master-film-video" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+            <div class="scene-light" aria-hidden="true"></div>
+            <div class="image-shade"></div>
+          </div>
+          <div class="presentation">
+            ${scenes.map(({ id, label, title, text, anchor, href, details }, index) => {
+              const heading = index === 0 ? 'h1' : 'h2';
+              return `<section class="text-scene copy-${id}" id="${id}" aria-labelledby="title-${id}">
+                <p class="eyebrow">${label}</p>
+                <${heading} id="title-${id}">${title}</${heading}>
+                <p class="scene-description">${text}</p>
+                <div class="scene-actions"><a href="${href}" class="main-cta">${anchor}</a><a class="text-link" data-from-chapter="${id}" href="${page(details)}" aria-label="Подробнее — ${label.toLowerCase()}">Подробнее</a></div>
+              </section>`;
+            }).join('')}
+            <div class="foot-hud">
+              <nav class="chapter-dots" aria-label="Навигация по сценам">
+                ${scenes.map(({ id, nav }) => `<a href="#${id}" aria-label="${nav}"></a>`).join('')}
+              </nav>
+              <div class="chapter-number" aria-hidden="true"><strong>01</strong><span> / ${total}</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="contact-zone" id="contacts" aria-labelledby="contacts-heading" tabindex="-1">
+        <p class="eyebrow">Контакты</p>
+        <h2 id="contacts-heading">От детали<br>до <em>дороги</em></h2>
+        <p class="contact-summary">${company.name} в Арзамасе: подбираем запчасти для грузовой техники, обслуживаем грузовики и организуем перевозки по России и СНГ</p>
+        <p class="contact-lead">${address}</p>
+        <div class="contact-grid">
+          <a href="${servicePhone.href}"><span>Запчасти и сервис</span><strong>${servicePhone.number}</strong></a>
+          <a href="${cargoPhone.href}"><span>Грузоперевозки</span><strong>${cargoPhone.number}</strong></a>
+          <a href="${telegram}" target="_blank" rel="noopener noreferrer"><span>Написать нам</span><strong>Telegram</strong></a>
+        </div>
+        <div class="contact-extra"><a href="mailto:${email}">${email}</a><a href="${page('contacts')}" data-from-chapter="contacts">Все контакты</a></div>
+      </section>
+      ${newsSection(posts.slice(0, 3))}
+    </main>
+    <footer class="detail-footer"><div class="detail-wrap foot"><a href="#parts" class="foot-logo">${logo}</a><span>© ${new Date().getFullYear()} КОМ-АВТО</span><a href="${page('privacy')}">Конфиденциальность</a><a href="#parts">Наверх</a></div></footer>
+  `;
 }
-function mapRange(value, start, end) {
-  return clamp((value - start) / (end - start));
-}
-function render() {
-  ticking = false;
-  const viewHeight = window.innerHeight;
-  const allScroll = Math.max(1, document.documentElement.scrollHeight - viewHeight);
-  progressBar.style.transform = "scaleX(" + clamp(window.scrollY / allScroll) + ")";
-  for (const chapter of chapters) {
-    const rect = chapter.getBoundingClientRect();
-    const travel = Math.max(1, rect.height - viewHeight);
-    const progress = clamp(-rect.top / travel);
-    const visible = rect.bottom > 0 && rect.top < viewHeight;
-    chapter.style.setProperty("--p", String(progress));
-    chapter.style.setProperty("--enter", String(mapRange(progress, 0.07, 0.39)));
-    chapter.style.setProperty("--exit", String(mapRange(progress, 0.71, 0.97)));
-    chapter.style.setProperty("--light", String(mapRange(progress, 0.13, 0.86)));
-    chapter.classList.toggle("is-visible", visible);
-    chapter.classList.toggle("is-active", rect.top < viewHeight * 0.45 && rect.bottom > viewHeight * 0.55);
+
+export function mountHome(signal, posts = []) {
+  const app = document.querySelector('#app');
+  if (!app.querySelector('.film')) {
+    app.classList.remove('detail-page');
+    app.innerHTML = renderHome(posts);
+    document.title = 'КОМ-АВТО — от детали до дороги';
+    document.querySelector('meta[name="description"]').content = 'КОМ-АВТО: запчасти, грузовой сервис и перевозки';
   }
-  const current = chapters.find(c => c.classList.contains("is-active"));
-  if (current) {
-    document.querySelectorAll(".topnav a[href^='#']").forEach(link => {
-      const selected = link.getAttribute("href") === "#" + current.id;
-      if (selected) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+
+  const film = document.querySelector('.film');
+  const stage = document.querySelector('.film-stage');
+  const layers = [...document.querySelectorAll('.image-layer')];
+  const captions = [...document.querySelectorAll('.text-scene')];
+  const chapterNumber = document.querySelector('.chapter-number strong');
+  const closeMenu = bindMenu(signal);
+  const contacts = document.querySelector('#contacts');
+  const navLinks = [...document.querySelectorAll('.nav a, .chapter-dots a, .contact-head')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const video = stage.querySelector('video');
+  const playChapter = bindMasterFilm(stage, video, videoUrl, reduced, signal);
+  const chapterIds = [...scenes.map(({ id }) => id), 'contacts'];
+  let start = 0;
+  let distance = 1;
+  let height = 0;
+  let request = 0;
+  let active = -1;
+  let selected = -1;
+  let destination = null;
+  const navigateChapter = bindChapterNavigation(() => {
+    const contactTop = contacts.getBoundingClientRect().top + window.scrollY;
+    const scrollLimit = document.documentElement.scrollHeight - window.innerHeight;
+    return [...chapters.map((position) => start + distance * position), Math.min(contactTop, scrollLimit)];
+  }, reduced, (index) => {
+    destination = index;
+    requestRender();
+  }, signal);
+
+  function measure() {
+    start = film.getBoundingClientRect().top + window.scrollY;
+    height = stage.offsetHeight;
+    distance = Math.max(1, film.offsetHeight - height);
+  }
+
+  function updateChapter(chapter) {
+    if (selected === chapter) return;
+    selected = chapter;
+    const index = Math.min(chapter, scenes.length - 1);
+    const inContacts = chapter === scenes.length;
+    if (active !== index) {
+      if (captions[active]?.contains(document.activeElement)) stage.focus({ preventScroll: true });
+      captions.forEach((caption, other) => { caption.inert = index !== other; });
+      layers.forEach((layer, other) => { layer.toggleAttribute('data-visible', index === other); });
+      const still = layers[index].querySelector('img');
+      if (still.currentSrc) video.poster = still.currentSrc;
+      stage.dataset.chapter = scenes[index].id;
+      chapterNumber.textContent = number(index);
+      active = index;
+    }
+    playChapter(inContacts ? null : scenes[index].id);
+    const hash = '#' + chapterIds[chapter];
+    navLinks.forEach((link) => {
+      if (link.hash === hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
   }
-}
-function requestRender() {
-  if (!ticking) {
-    ticking = true;
-    window.requestAnimationFrame(render);
-  }
-}
-window.addEventListener("scroll", requestRender, { passive: true });
-window.addEventListener("resize", requestRender);
-window.addEventListener("load", requestRender);
-requestRender();
 
-menu.addEventListener("click", () => {
-  const open = menu.getAttribute("aria-expanded") !== "true";
-  menu.setAttribute("aria-expanded", String(open));
-  menu.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
-  document.body.classList.toggle("menu-open", open);
-});
-nav.addEventListener("click", event => {
-  if (event.target.closest("a")) {
-    menu.setAttribute("aria-expanded", "false");
-    menu.setAttribute("aria-label", "Открыть меню");
-    document.body.classList.remove("menu-open");
+  let lastFade;
+
+  function render() {
+    request = 0;
+    const { index, fade } = filmPosition(window.scrollY - start, distance, height);
+    updateChapter(destination ?? index);
+    if (fade !== lastFade) {
+      lastFade = fade;
+      stage.style.setProperty('--contact-fade', fade);
+    }
   }
-});
-window.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    menu.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("menu-open");
+
+  function requestRender() {
+    if (!request) request = requestAnimationFrame(render);
   }
-});
-document.querySelectorAll(".scene-image img").forEach(img => {
-  img.addEventListener("error", () => img.parentElement.classList.add("photo-unavailable"));
-});
-if (reduceMotion.matches) {
-  document.documentElement.classList.add("reduce-motion");
+
+  function goTo(id, animate) {
+    const index = chapterIds.indexOf(id);
+    if (index >= 0) {
+      navigateChapter(index, animate && Math.abs(index - selected) === 1);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.dataset.fromChapter) history.replaceState(null, '', '#' + link.dataset.fromChapter);
+    if (!link.getAttribute('href').startsWith('#')) return;
+    const id = link.hash.slice(1);
+    if (!document.getElementById(id)) return;
+    event.preventDefault();
+    closeMenu();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    const target = scenes.some((scene) => scene.id === id) ? stage : document.getElementById(id);
+    target.focus({ preventScroll: true });
+    goTo(id, id !== 'story');
+  }, { signal });
+
+  function restoreAnchor() {
+    goTo(location.hash.slice(1) || 'parts', false);
+    requestRender();
+  }
+
+  window.addEventListener('scroll', requestRender, { passive: true, signal });
+  window.addEventListener('resize', () => { measure(); requestRender(); }, { signal });
+  window.addEventListener('hashchange', () => {
+    if (!location.hash.startsWith('#page=')) restoreAnchor();
+  }, { signal });
+  signal.addEventListener('abort', () => cancelAnimationFrame(request), { once: true });
+  measure();
+  if (location.hash) restoreAnchor();
+  render();
 }

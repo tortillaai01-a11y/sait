@@ -1,0 +1,69 @@
+.menu-button { display: none; }
+.film { height: auto; }
+.film-stage {
+  position: relative;
+  height: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  touch-action: auto;
+}
+.photography, .film-stage .presentation { display: contents; }
+.film-stage .image-layer {
+  display: block;
+  position: relative;
+  inset: auto;
+  z-index: -1;
+  min-height: clamp(460px, 78svh, 860px);
+  visibility: visible;
+}
+.film-stage .image-layer img { position: absolute; inset: 0; }
+.image-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #080c12f5, #080c12b0 45%, transparent 82%);
+}
+.photo-parts, .copy-parts { grid-area: 1 / 1; }
+.photo-service, .copy-service { grid-area: 2 / 1; }
+.photo-cargo, .copy-cargo { grid-area: 3 / 1; }
+.film-stage .text-scene {
+  position: relative;
+  inset: auto;
+  width: min(550px, 53%);
+  margin-inline: var(--edge);
+  padding-block: 56px;
+  align-self: center;
+  transform: none;
+  visibility: visible;
+  scroll-margin-top: var(--header);
+}
+.film-stage .foot-hud, .film-stage .image-shade, .scene-light, .master-film-video { display: none; }
+@media (max-width: 900px) {
+  .site-head { position: relative; grid-template-columns: 1fr auto; }
+  .site-head .nav {
+    display: flex;
+    position: static;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .site-head .nav a { padding: 10px 0; border: 0; }
+  .site-head .nav .mobile-contact { display: none; }
+  .film-stage .text-scene {
+    width: auto;
+    margin: 0;
+    padding: 20px var(--edge) 38px;
+  }
+  .film-stage .image-layer { min-height: clamp(220px, 63vw, 400px); }
+  .image-layer::after { background: linear-gradient(0deg, var(--night), transparent 32%); }
+  .photo-parts { grid-row: 1; }
+  .copy-parts { grid-row: 2; }
+  .photo-service { grid-row: 3; }
+  .copy-service { grid-row: 4; }
+  .photo-cargo { grid-row: 5; }
+  .copy-cargo { grid-row: 6; }
+}

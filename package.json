@@ -4,9 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --test scripts/story-state.test.mjs",
+    "test": "node --test scripts/cinematic-timeline.test.mjs scripts/seo.test.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
+    "export:html": "node scripts/export-offline.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
   "devDependencies": {
