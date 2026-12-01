@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { publicPages, renderDocument, routePath, sitemap } from './render-document.mjs';
 import { company } from '../src/company.js';
@@ -17,7 +19,7 @@ test('all commercial routes expose their unique page metadata and content in the
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, name);
     assert.ok(html.includes('rel="canonical" href="' + company.origin + routePath(name) + '"'));
     assert.match(html, /name="robots" content="noindex, nofollow"/);
-    assert.match(html, /property="og:image" content="https:\/\/kom-avto\.ru\/images\/og-/);
+    assert.match(html, /property="og:image" content="https:\/\/kom-avto\.ru\/images\//);
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.ok(schema['@graph'].some((entry) => entry['@type'] === 'Organization' && entry.email === company.email));
   }
@@ -33,6 +35,7 @@ test('the static home includes crawlable detail links and its no-script reading 
   assert.match(home, /<noscript><link rel="stylesheet" href="\/static-view\.css"><\/noscript>/);
   assert.match(home, /<video [^>]*preload="none"/);
   assert.doesNotMatch(home, /<section class="text-scene"[^>]*\binert\b/);
+  assert.match(home, /<noscript><span class="static-chapter-anchor" id="service"><\/span><\/noscript>/);
 });
 
 test('preview under a path prefix keeps links working without changing canonical URLs', () => {
@@ -50,23 +53,46 @@ test('sitemap covers every canonical page and the 404 page is not canonical', ()
   assert.doesNotMatch(notFound, /rel="canonical"/);
 });
 
-test('news articles are static, linked from their topic and included in editorial navigation', async () => {
+test('one news feed links every static article, with only the latest three on the home page', async () => {
   const posts = await loadNews();
-  assert.ok(posts.length >= 3);
   const home = pages.get('');
-  assert.equal((home.match(/class="news-card"/g) ?? []).length, 3);
-  for (const post of posts) {
+  assert.equal((home.match(/class="news-card"/g) ?? []).length, Math.min(3, posts.length));
+  for (const route of ['parts', 'truckrepairs', 'cargotransportation']) {
+    assert.doesNotMatch(pages.get(route), /class="news-card"|Полезное по теме/);
+  }
+  let feedPosition = -1;
+  for (const [index, post] of posts.entries()) {
     const path = routePath(post.route);
     const html = pages.get(post.route);
-    assert.ok(pages.get('news').includes(`href="${path}"`));
-    if (posts.filter(item => item.topic === post.topic).indexOf(post) < 3) {
-      assert.ok(pages.get(post.topic).includes(`href="${path}"`));
-    }
+    const position = pages.get('news').indexOf(`href="${path}"`);
+    assert.ok(position > feedPosition);
+    feedPosition = position;
+    assert.equal(home.includes(`href="${path}"`), index < 3);
     assert.match(html, /property="og:type" content="article"/);
     assert.ok(html.includes(`datetime="${post.date}"`));
-    assert.ok(html.includes(`href="${routePath(post.topic)}"`));
+    assert.ok(html.includes(`src="/images/${post.image}"`));
+    assert.match(html, /Скопировать ссылку/);
     const { '@graph': graph } = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-    assert.equal(graph.find(item => item['@type'] === 'Article').datePublished, post.date);
+    const article = graph.find(item => item['@type'] === 'Article');
+    assert.equal(article.datePublished, post.date);
+    assert.deepEqual(article.image, [`${company.origin}/images/${post.image}`]);
     assert.equal(graph.find(item => item['@type'] === 'BreadcrumbList').itemListElement[1].item, `${company.origin}/news/`);
   }
+});
+
+test('a four-field news file gets a description and is sorted by date without a topic', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'kom-avto-news-'));
+  const names = ['a.json', 'b.json'];
+  t.after(async () => {
+    await Promise.all(names.map(name => unlink(join(directory, name))));
+    await rmdir(directory);
+  });
+  for (const [index, name] of names.entries()) {
+    await writeFile(join(directory, name), JSON.stringify({ title: `Новость ${name}`, date: `2026-12-0${index + 1}`,
+      image: 'parts.webp', text: '## Подзаголовок\n\nТекст для карточки и поискового описания.' }));
+  }
+  const posts = await loadNews(directory);
+  assert.deepEqual(posts.map(post => post.route), ['news/b', 'news/a']);
+  assert.equal(posts[0].description, 'Текст для карточки и поискового описания.');
+  assert.ok(posts[0].blocks[0].heading);
 });

@@ -37,6 +37,7 @@
   visibility: visible;
   scroll-margin-top: var(--header);
 }
+.static-chapter-anchor { display: block; scroll-margin-top: var(--header); }
 .film-stage .foot-hud, .film-stage .image-shade, .scene-light, .master-film-video { display: none; }
 @media (max-width: 900px) {
   .site-head { position: relative; grid-template-columns: 1fr auto; }

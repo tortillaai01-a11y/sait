@@ -230,7 +230,6 @@ button { font: inherit; }
   text-transform: uppercase;
 }
 h1 em, h2 em { color: var(--blue); font-style: normal; }
-.text-scene h1, .text-scene h2 { font-size: clamp(2.3rem, 5.25vw, 6rem); line-height: 1.02; }
 .scene-description, .contact-lead {
   max-width: 46ch;
   margin: 0 0 23px;
@@ -349,7 +348,7 @@ h1 em, h2 em { color: var(--blue); font-style: normal; }
   .image-layer img { object-position: var(--mobile-x, 70%) center; }
   .photo-cargo { --mobile-x: 92%; }
   .text-scene { top: var(--media-end); left: var(--edge); right: var(--edge); width: auto; transform: none; }
-  .text-scene h1, .text-scene h2 { font-size: clamp(1.9rem, 7.8vw, 4.35rem); margin-block: 10px 13px; }
+  .text-scene h1, .text-scene h2 { font-size: clamp(2.8rem, 12.5vw, 5.25rem); margin-block: 10px 13px; }
   .eyebrow { font-size: .73rem; letter-spacing: .12em; }
   .scene-description { font-size: 1rem; margin-bottom: 13px; }
   .foot-hud { bottom: max(13px, env(safe-area-inset-bottom)); }
@@ -372,19 +371,19 @@ h1 em, h2 em { color: var(--blue); font-style: normal; }
 @media (max-height: 700px) and (min-width: 901px) {
   :root { --header: 66px; }
   .brand img { width: 54px; }
-  .text-scene h1, .text-scene h2 { margin-block: 14px; }
+  .text-scene h1, .text-scene h2 { font-size: clamp(3.3rem, 6.4vw, 6.5rem); margin-block: 14px; }
   .foot-hud { bottom: 17px; }
 }
 @media (max-height: 700px) and (max-width: 900px) {
   .film-stage { --media-end: 48%; }
-  .text-scene h1, .text-scene h2 { font-size: clamp(1.65rem, 7.2vw, 3.6rem); }
+  .text-scene h1, .text-scene h2 { font-size: clamp(2.35rem, 10vw, 3.5rem); }
   .scene-description { font-size: .92rem; line-height: 1.38; margin-bottom: 8px; }
   .scene-actions .main-cta { min-height: 44px; padding: 10px 14px; font-size: .84rem; }
   .foot-hud { bottom: max(7px, env(safe-area-inset-bottom)); }
 }
 @media (max-height: 625px) and (max-width: 900px) {
   .film-stage { --media-end: 43%; }
-  .text-scene h1, .text-scene h2 { font-size: clamp(1.5rem, 7vw, 2.8rem); }
+  .text-scene h1, .text-scene h2 { font-size: clamp(1.9rem, 9vw, 2.8rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .film-stage::after, .master-film-video, .scene-light { display: none; }

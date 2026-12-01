@@ -9,20 +9,22 @@ const output = process.argv[2];
 if (!output) throw new Error('Pass the destination HTML file to npm run export:html --');
 
 const read = (name) => readFile(resolve(root, name), 'utf8');
-const imageNames = [
+const posts = await loadNews();
+const imageNames = new Set([
   'logo-white.png', 'logo-emblem.png', 'parts.webp', 'service.webp',
   'hero-truck.webp', 'parts-detail-mobile.webp', 'service-detail-mobile.webp',
   'hero-truck-detail-mobile.webp', 'contact-road.webp', 'office-entrance.webp',
-];
-const images = Object.fromEntries(await Promise.all(imageNames.map(async (name) => {
+  ...posts.map(post => post.image),
+]);
+const images = Object.fromEntries(await Promise.all([...imageNames].map(async (name) => {
   const data = await readFile(resolve(root, 'public/images', name));
-  return [name, `data:image/${name.endsWith('.png') ? 'png' : 'webp'};base64,${data.toString('base64')}`];
+  const extension = name.split('.').at(-1).toLowerCase();
+  return [name, `data:image/${extension === 'jpg' ? 'jpeg' : extension};base64,${data.toString('base64')}`];
 })));
 const movie = await readFile(resolve(root, 'public/video/master-web.mp4'));
 
 const entry = 'virtual:kom-avto-offline';
 const paths = 'virtual:kom-avto-offline-paths';
-const posts = await loadNews();
 
 // File viewers can grant Android's browser access only to this content URI.
 // Change views within the same document, including the anchors inside details.

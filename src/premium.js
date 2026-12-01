@@ -10,22 +10,22 @@ const { servicePhone, cargoPhone, telegram, email } = company;
 const scenes = [
   {
     id: 'parts', nav: 'Запчасти', label: 'Запчасти для грузовиков',
-    title: 'Нужна конкретная<br><em>деталь — не похожая</em>',
-    text: 'Ошибка в подборе стоит времени. Пришлите VIN, артикул или фото маркировки — поможем подобрать деталь для вашего грузовика',
+    title: 'Сила<br>в <em>деталях</em>',
+    text: 'Надёжная техника начинается с правильной детали. Подбираем запчасти для грузовых автомобилей — от расходников до сложных узлов',
     image: 'parts.webp', alt: 'Турбокомпрессор грузового двигателя крупным планом', anchor: 'Подобрать запчасть', href: servicePhone.href,
     details: 'parts',
   },
   {
     id: 'service', nav: 'Сервис', label: 'Грузовой автосервис',
-    title: 'Когда машина стоит,<br><em>работа тоже стоит</em>',
-    text: 'Выясним причину неисправности и согласуем ремонт. Обслуживаем грузовики в Арзамасе, при необходимости обсудим выезд',
+    title: 'Точность<br>в <em>работе</em>',
+    text: 'Деталь попадает в руки механика. Проводим диагностику, обслуживаем и ремонтируем грузовики в Арзамасе',
     image: 'service.webp', alt: 'Механик работает с двигателем грузового автомобиля', anchor: 'Записаться в сервис', href: servicePhone.href,
     details: 'truckrepairs',
   },
   {
     id: 'cargo', nav: 'Перевозки', label: 'Грузоперевозки',
-    title: 'Сначала задача,<br><em>потом машина</em>',
-    text: 'Подберём транспорт для рейса по России или СНГ. Учтём маршрут, вес, сроки и условия перевозки груза',
+    title: 'Время<br><em>в путь</em>',
+    text: 'Организуем перевозки по России и СНГ с учётом маршрута и особенностей груза',
     image: 'hero-truck.webp', alt: 'Грузовой тягач с полуприцепом на трассе на закате', anchor: 'Рассчитать перевозку', href: cargoPhone.href,
     details: 'cargotransportation',
   },
@@ -53,7 +53,8 @@ export function renderHome(posts) {
           <div class="presentation">
             ${scenes.map(({ id, label, title, text, anchor, href, details }, index) => {
               const heading = index === 0 ? 'h1' : 'h2';
-              return `<section class="text-scene copy-${id}" id="${id}" aria-labelledby="title-${id}">
+              return `<section class="text-scene copy-${id}" aria-labelledby="title-${id}">
+                <noscript><span class="static-chapter-anchor" id="${id}"></span></noscript>
                 <p class="eyebrow">${label}</p>
                 <${heading} id="title-${id}">${title}</${heading}>
                 <p class="scene-description">${text}</p>
@@ -184,11 +185,11 @@ export function mountHome(signal, posts = []) {
     if (link.dataset.fromChapter) history.replaceState(null, '', '#' + link.dataset.fromChapter);
     if (!link.getAttribute('href').startsWith('#')) return;
     const id = link.hash.slice(1);
-    if (!document.getElementById(id)) return;
+    const target = scenes.some((scene) => scene.id === id) ? stage : document.getElementById(id);
+    if (!target) return;
     event.preventDefault();
     closeMenu();
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    const target = scenes.some((scene) => scene.id === id) ? stage : document.getElementById(id);
     target.focus({ preventScroll: true });
     goTo(id, id !== 'story');
   }, { signal });

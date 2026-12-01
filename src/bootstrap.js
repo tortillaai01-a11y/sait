@@ -1,4 +1,5 @@
 import { base, bindMenu, page } from './site-navigation.js';
+import { bindArticleShare } from './article-share.js';
 
 const importedRoute = location.hash.match(/^#page=(parts|truckrepairs|cargotransportation|contacts|privacy)$/)?.[1];
 const { signal } = new AbortController();
@@ -8,4 +9,5 @@ if (importedRoute && location.pathname === base) {
   import('./premium.js').then(({ mountHome }) => mountHome(signal));
 } else {
   bindMenu(signal);
+  bindArticleShare(signal);
 }

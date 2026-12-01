@@ -1,6 +1,6 @@
 import { base, bindMenu, imageUrl, logo, page, siteHeader } from './site-navigation.js';
 import { address, company, directions, map } from './company.js';
-import { breadcrumbs, newsArticle, newsIndex, newsSection } from './news.js';
+import { breadcrumbs, newsArticle, newsIndex } from './news.js';
 
 const { servicePhone, cargoPhone, email, telegram } = company;
 
@@ -28,7 +28,7 @@ const services = {
     ],
     questions: [
       ['Можно обратиться без артикула?', 'Да. Начнём с марки, модели и описания детали. VIN или фото маркировки помогут уточнить подбор'],
-      ['Можно заказать запчасти в другой город?', 'Да. Сообщите город доставки при обращении, чтобы уточнить способы отправки и сроки'],
+      ['Можно заказать грузовые запчасти в другой город области?', 'Да. Пришлите VIN, артикул или фото маркировки и назовите населённый пункт. Подберём деталь, проверим наличие и согласуем способ получения, стоимость и срок доставки'],
     ],
   },
   truckrepairs: {
@@ -38,12 +38,13 @@ const services = {
     benefit: 'Начинаем с диагностики. После осмотра обсуждаем с вами, какие работы нужны, какие запчасти потребуются и когда можно принять машину',
     phone: servicePhone, action: 'Записаться в сервис', subject: 'Запись в грузовой сервис',
     fields: ['Марка и модель техники', 'Какая работа нужна или что произошло', 'Местоположение (если нужен выезд)', 'Контактный телефон'],
-    scope: 'Что делаем в сервисе',
+    scope: 'Ремонт и обслуживание грузовиков',
     items: [
       ['Диагностика и ТО', 'Обслуживаем грузовики, автобусы, прицепы и полуприцепы'],
       ['Двигатели и коробки передач', 'Диагностируем неисправности и выполняем ремонт двигателя и КПП'],
       ['Ходовая', 'Ремонтируем ходовую тягачей и полуприцепов'],
-      ['Электрика, сварка и шины', 'Выполняем работы по автоэлектрике, сварку и грузовой шиномонтаж'],
+      ['Автоэлектрика и сварка', 'Выполняем работы по автоэлектрике и сварку'],
+      ['Грузовой шиномонтаж', 'Назовите размер шин и число колёс при записи. Уточним доступное время и место приёма в Арзамасе'],
       ['Выездной ремонт', 'Если техника не может доехать до сервиса, позвоните и сообщите её местоположение'],
     ],
     steps: [
@@ -80,6 +81,7 @@ const services = {
     questions: [
       ['Можно перевозить груз с температурным режимом?', 'Да. Укажите требуемый диапазон температуры при расчёте, чтобы мы могли подобрать транспорт'],
       ['Как узнать цену?', 'Позвоните в отдел перевозок или откройте письмо с шаблоном и укажите маршрут, дату и параметры груза'],
+      ['Можно заказать машину из другого города Нижегородской области?', 'Да, можно запросить расчёт для рейса с отправлением или доставкой в другом городе. Укажите оба адреса, дату, вес и габариты груза. Подтвердим возможность подачи машины под ваш маршрут'],
     ],
   },
 };
@@ -114,7 +116,7 @@ function relatedLinks(activeRoute) {
   </nav>`;
 }
 
-function serviceContent(service, route, posts) {
+function serviceContent(service, route) {
   return `${hero(service, `<div class="detail-actions">
     <a class="main-cta" href="${service.phone.href}">${service.action}</a>
     <a class="detail-link" href="#services">Посмотреть услуги</a>
@@ -142,7 +144,6 @@ function serviceContent(service, route, posts) {
       <div class="detail-actions"><a class="main-cta" href="${mail(service)}">Написать на почту</a><a class="detail-link" href="${page('contacts')}">Все контакты</a></div>
     </div>
   </section>
-  ${newsSection(posts.filter(post => post.topic === route).slice(0, 3), { title: 'Полезное по теме' })}
   <div class="detail-wrap related-wrap">${relatedLinks(route)}</div>`;
 }
 
@@ -187,11 +188,11 @@ export function renderDetails(route, posts = []) {
   let title;
   let description;
   if (current) {
-    content = serviceContent(current, route, posts);
+    content = serviceContent(current, route);
     title = current.label;
     description = current.description;
   } else if (post) {
-    content = newsArticle(post, posts);
+    content = newsArticle(post);
     title = post.title;
     description = post.description;
   } else if (route === 'news') {

@@ -1,11 +1,5 @@
 import { base, imageUrl, page } from './site-paths.js';
 
-export const newsTopics = {
-  parts: { label: 'Запчасти', image: 'parts.webp', ogImage: 'og-parts.jpg', alt: 'Турбокомпрессор грузового двигателя крупным планом', action: 'Подобрать запчасть' },
-  truckrepairs: { label: 'Сервис', image: 'service.webp', ogImage: 'og-service.jpg', alt: 'Механик работает с двигателем грузовика', action: 'Обратиться в грузовой сервис' },
-  cargotransportation: { label: 'Перевозки', image: 'hero-truck.webp', ogImage: 'og-cargo.jpg', alt: 'Грузовой тягач на трассе на закате', action: 'Рассчитать перевозку' },
-};
-
 export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
@@ -19,22 +13,19 @@ export function breadcrumbs(items) {
 }
 
 function storyCards(posts, heading = 'h3') {
-  return `<div class="news-grid">${posts.map(post => {
-    const topic = newsTopics[post.topic];
-    return `<article class="news-card">
-      <img src="${imageUrl(topic.image)}" alt="" loading="lazy" decoding="async" width="1280" height="720">
-      <div class="news-card-copy"><p class="news-meta">${topic.label} <span aria-hidden="true">·</span> ${publishDate(post)}</p>
+  return `<div class="news-grid">${posts.map(post => `<article class="news-card">
+      <img src="${imageUrl(post.image)}" alt="" loading="lazy" decoding="async" width="1280" height="720">
+      <div class="news-card-copy"><p class="news-meta">${publishDate(post)}</p>
         <${heading} class="news-card-title"><a href="${page(post.route)}">${escapeHtml(post.title)}</a></${heading}>
         <p>${escapeHtml(post.description.replace(/\.$/, ''))}</p>
       </div>
-    </article>`;
-  }).join('')}</div>`;
+    </article>`).join('')}</div>`;
 }
 
-export function newsSection(posts, { title = 'Новости' } = {}) {
+export function newsSection(posts) {
   if (!posts.length) return '';
   return `<section class="detail-wrap news-section" aria-labelledby="news-title">
-    <div class="news-heading"><h2 id="news-title">${title}</h2><a class="detail-link" href="${page('news')}">Все новости</a></div>
+    <div class="news-heading"><h2 id="news-title">Новости</h2><a class="detail-link" href="${page('news')}">Все новости</a></div>
     ${storyCards(posts)}
   </section>`;
 }
@@ -43,25 +34,29 @@ export function newsIndex(posts) {
   return `<div class="detail-wrap news-intro">
     ${breadcrumbs([['Новости']])}
     <h1>Новости</h1>
-    <p>Практические материалы о грузовой технике, ремонте и перевозках</p>
+    <p>Практические материалы о грузовой технике, перевозках и работе КОМ-АВТО</p>
   </div><div class="detail-wrap news-list">${storyCards(posts, 'h2')}</div>`;
 }
 
-export function newsArticle(post, posts) {
-  const topic = newsTopics[post.topic];
+export function newsArticle(post) {
   return `<article class="news-article">
     <header class="news-article-hero">
-      <img src="${imageUrl(topic.image)}" alt="${topic.alt}" fetchpriority="high">
+      <img src="${imageUrl(post.image)}" alt="${escapeHtml(post.imageAlt)}" fetchpriority="high">
       <div class="detail-wrap news-intro">
         ${breadcrumbs([['Новости', 'news'], [post.title]])}
         <p class="news-meta">${publishDate(post)} <span aria-hidden="true">·</span> КОМ-АВТО</p>
         <h1>${escapeHtml(post.title)}</h1>
-        <p>${escapeHtml(post.description)}</p>
+        ${post.summary ? `<p>${escapeHtml(post.summary)}</p>` : ''}
       </div>
     </header>
     <div class="detail-wrap"><div class="news-body">
-      ${post.sections.map(section => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}
-      <a class="main-cta" href="${page(post.topic)}">${topic.action}</a>
+      ${post.blocks.map(({ heading, text }) => heading ? `<h2>${escapeHtml(text)}</h2>` : `<p>${escapeHtml(text)}</p>`).join('')}
+      <div class="article-actions">
+        <a class="main-cta" href="${page('news')}">Все новости</a>
+        <button class="detail-link article-share" type="button" hidden>Скопировать ссылку</button>
+      </div>
+      <input class="article-url" type="url" aria-label="Ссылка на статью" readonly hidden>
+      <p class="article-share-status" role="status"></p>
     </div></div>
-  </article>${newsSection(posts.filter(other => other !== post).slice(0, 3), { title: 'Читайте также' })}`;
+  </article>`;
 }

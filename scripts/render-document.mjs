@@ -1,7 +1,7 @@
 import { company } from '../src/company.js';
 import { renderDetails } from '../src/main.js';
 import { renderHome } from '../src/premium.js';
-import { escapeHtml, newsTopics } from '../src/news.js';
+import { escapeHtml } from '../src/news.js';
 import { loadNews } from './load-news.mjs';
 
 const posts = await loadNews();
@@ -18,19 +18,19 @@ const seo = {
   },
   parts: {
     title: 'Запчасти для грузовиков в Арзамасе | КОМ-АВТО',
-    description: 'Подбираем запчасти для грузовой техники по модели, VIN или артикулу. Детали двигателей, трансмиссий, тормозов и ходовой.',
+    description: 'Подбираем грузовые запчасти в Арзамасе по VIN, артикулу или фото маркировки. Уточним наличие и условия доставки по Нижегородской области.',
     image: 'og-parts.jpg', alt: 'Турбокомпрессор грузового двигателя крупным планом',
     service: 'Подбор и поставка грузовых запчастей',
   },
   truckrepairs: {
-    title: 'Грузовой автосервис и ремонт в Арзамасе | КОМ-АВТО',
-    description: 'Диагностика, обслуживание и ремонт грузовиков, автобусов и полуприцепов. Уточните место приёма техники и запишитесь по телефону.',
+    title: 'Грузовой автосервис и ремонт грузовиков в Арзамасе | КОМ-АВТО',
+    description: 'Ремонт грузовиков, диагностика и грузовой шиномонтаж в Арзамасе. Запись по телефону. Выездная помощь по Арзамасу и району по согласованию.',
     image: 'og-service.jpg', alt: 'Механик работает с двигателем грузовика',
     service: 'Диагностика, обслуживание и ремонт грузовой техники',
   },
   cargotransportation: {
-    title: 'Грузоперевозки по России и СНГ | КОМ-АВТО, Арзамас',
-    description: 'Подбираем транспорт для междугородних грузоперевозок по России и СНГ, помогаем с документами. Расчёт по маршруту и параметрам груза.',
+    title: 'Грузоперевозки из Арзамаса по России и СНГ | КОМ-АВТО',
+    description: 'Перевозка грузов с отправлением или доставкой в Арзамасе и Нижегородской области. Подбор машины и расчёт по маршруту, срокам, весу и габаритам.',
     image: 'og-cargo.jpg', alt: 'Грузовой тягач на трассе на закате',
     service: 'Организация междугородних грузоперевозок',
   },
@@ -45,8 +45,8 @@ const seo = {
   },
   news: {
     title: 'Новости и полезные материалы | КОМ-АВТО',
-    description: 'Практические материалы о подборе грузовых запчастей, диагностике грузовиков и подготовке груза к перевозке.',
-    image: 'og-cargo.jpg', alt: newsTopics.cargotransportation.alt,
+    description: 'Единая лента КОМ-АВТО. Практические материалы о грузовой технике, ремонте и перевозках, публикации компании.',
+    image: 'og-cargo.jpg', alt: 'Грузовой тягач на трассе на закате',
   },
   '404': {
     title: 'Страница не найдена | КОМ-АВТО',
@@ -107,8 +107,7 @@ function structuredData(route, info, article) {
 
 export function renderDocument(template, route, base = '/') {
   const article = articles.get(route);
-  const topic = article && newsTopics[article.topic];
-  const info = article ? { title: article.title + ' | КОМ-АВТО', description: article.description, image: topic.ogImage, alt: topic.alt } : seo[route];
+  const info = article ? { title: article.title + ' | КОМ-АВТО', description: article.description, image: article.image, alt: article.imageAlt } : seo[route];
   const home = route === '';
   const body = home ? renderHome(posts) : renderDetails(route, posts).html;
   const prefixed = base === '/' ? body :
@@ -129,13 +128,14 @@ export function renderDocument(template, route, base = '/') {
       meta('property', 'og:description', info.description),
       meta('property', 'og:url', canonical(route)),
       meta('property', 'og:image', company.origin + '/images/' + info.image),
-      meta('property', 'og:image:type', 'image/jpeg'),
-      meta('property', 'og:image:width', 1200),
-      meta('property', 'og:image:height', 630),
-      meta('property', 'og:image:alt', info.alt),
+      ...(article ? [meta('property', 'article:published_time', article.date)] : [
+        meta('property', 'og:image:type', 'image/jpeg'),
+        meta('property', 'og:image:width', 1200),
+        meta('property', 'og:image:height', 630),
+      ]),
+      ...(info.alt ? [meta('property', 'og:image:alt', info.alt)] : []),
       `<script type="application/ld+json">${structuredData(route, info, article)}</script>`,
     );
-    if (article) tags.push(meta('property', 'article:published_time', article.date));
   }
   return template
     .replace(/<!-- page-meta -->[\s\S]*?<!-- \/page-meta -->/, () => tags.join('\n    '))
