@@ -1,7 +1,7 @@
 import { bindChapterNavigation } from './chapter-navigation.js';
 import { chapters, filmPosition } from './cinematic-timeline.js';
 import { bindMasterFilm } from './master-film.js';
-import { bindMenu, imageUrl, logo, page, siteHeader, videoUrl } from './site-navigation.js';
+import { bindMenu, imageUrl, page, siteFooter, siteHeader, videoUrl } from './site-navigation.js';
 import { address, company } from './company.js';
 import { newsSection } from './news.js';
 
@@ -84,7 +84,7 @@ export function renderHome(posts) {
       </section>
       ${newsSection(posts.slice(0, 3))}
     </main>
-    <footer class="detail-footer"><div class="detail-wrap foot"><a href="#parts" class="foot-logo">${logo}</a><span>© ${new Date().getFullYear()} КОМ-АВТО</span><a href="${page('privacy')}">Конфиденциальность</a><a href="#parts">Наверх</a></div></footer>
+    ${siteFooter(true)}
   `;
 }
 

@@ -172,6 +172,11 @@
 .legal-copy h2:not(:first-child) { margin-top: 30px; }
 .legal-copy .main-cta { margin-top: 7px; }
 .detail-footer .foot { margin-top: 0; padding-block: 22px; }
+.foot-digital { flex: 0 0 100%; padding-top: 14px; border-top: 1px solid var(--line); font-size: .875rem; line-height: 1.5; }
+.foot-digital p { margin: 0; }
+.foot-digital p + p { margin-top: 4px; }
+.foot-digital strong { color: var(--paper); margin-inline-end: 10px; }
+.foot-digital span { display: inline-block; }
 
 @media (max-width: 900px) {
   .detail-page { --detail-edge: clamp(19px, 5.4vw, 45px); }

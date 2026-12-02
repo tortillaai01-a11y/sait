@@ -11,7 +11,7 @@ if (!output) throw new Error('Pass the destination HTML file to npm run export:h
 const read = (name) => readFile(resolve(root, name), 'utf8');
 const posts = await loadNews();
 const imageNames = new Set([
-  'logo-white.png', 'logo-emblem.png', 'parts.webp', 'service.webp',
+  'logo-white.png', 'logo-emblem.png', 'favicon-emblem.png', 'parts.webp', 'service.webp',
   'hero-truck.webp', 'parts-detail-mobile.webp', 'service-detail-mobile.webp',
   'hero-truck-detail-mobile.webp', 'contact-road.webp', 'office-entrance.webp',
   ...posts.map(post => post.image),
@@ -115,7 +115,7 @@ const styles = (await Promise.all(['src/premium.css', 'src/details.css', 'src/ne
   });
 const template = await read('index.html');
 const html = template
-  .replace('/images/logo-emblem.png', images['logo-emblem.png'])
+  .replace('/images/favicon-emblem.png', images['favicon-emblem.png'])
   .replace('<link rel="stylesheet" href="/src/site.css" />', () => `<style>\n${styles}\n</style>`)
   .replace('<script type="module" src="/src/bootstrap.js"></script>', () =>
     `<script>\n${bundle.code.replace(/<\/script/gi, '<\\/script')}\n</script>`);

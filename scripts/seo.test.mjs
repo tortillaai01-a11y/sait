@@ -45,6 +45,18 @@ test('preview under a path prefix keeps links working without changing canonical
   assert.ok(home.includes('rel="canonical" href="' + company.origin + '/"'));
 });
 
+test('all pages have one digital transport footer and only cargo expands the document process', () => {
+  const status = 'Документы на включение в реестры экспедиторов и перевозчиков поданы';
+  for (const route of [...publicPages, 'privacy', '404']) {
+    const html = pages.get(route) ?? renderDocument(template, route);
+    assert.equal((html.match(/class="foot-digital"/g) ?? []).length, 1, route);
+    assert.match(html, /<link rel="icon" type="image\/png" href="\/images\/favicon-emblem\.png"/);
+    assert.match(html, /<footer[\s\S]*ЭДО · ЭПД · ГИС ЭПД · ГосЛог/);
+    assert.ok(html.includes(status), route);
+    assert.equal(html.includes('id="documents"'), route === 'cargotransportation');
+  }
+});
+
 test('sitemap covers every canonical page and the 404 page is not canonical', () => {
   const urls = Array.from(sitemap().matchAll(/<loc>([^<]+)<\/loc>/g), (entry) => entry[1]);
   assert.deepEqual(urls, publicPages.map((name) => company.origin + routePath(name)));

@@ -1,6 +1,6 @@
 import { base, imageUrl, page } from './site-paths.js';
 export { base, imageUrl, page, videoUrl } from './site-paths.js';
-export const logo = `<img src="${imageUrl('logo-white.png')}" width="180" height="115" alt="КОМ-АВТО">`;
+const logo = `<img src="${imageUrl('logo-white.png')}" width="180" height="115" alt="КОМ-АВТО">`;
 
 const sections = [
   ['parts', 'Запчасти'],
@@ -24,6 +24,20 @@ export function siteHeader(current = null) {
     </nav>
     <a class="contact-head" href="${contacts}"${active('contacts')}>Связаться</a>
   </header>`;
+}
+
+export function siteFooter(onHome = false) {
+  return `<footer class="detail-footer"><div class="detail-wrap foot">
+    <a href="${onHome ? '#parts' : base}" class="foot-logo">${logo}</a>
+    <span>© ${new Date().getFullYear()} КОМ-АВТО</span>
+    ${onHome ? '' : `<a href="${page('news')}">Новости</a><a href="${page('contacts')}">Контакты</a>`}
+    <a href="${page('privacy')}">Конфиденциальность</a>
+    ${onHome ? '<a href="#parts">Наверх</a>' : ''}
+    <div class="foot-digital">
+      <p><strong>Цифровые перевозки</strong> <span>ЭДО · ЭПД · ГИС ЭПД · ГосЛог</span></p>
+      <p>Документы на включение в реестры экспедиторов и перевозчиков поданы</p>
+    </div>
+  </div></footer>`;
 }
 
 export function bindMenu(signal) {
