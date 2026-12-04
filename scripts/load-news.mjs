@@ -19,7 +19,7 @@ export async function loadNews(directory = new URL('../content/news/', import.me
     const post = JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/, ''));
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !nonempty(post?.title)
       || !nonempty(post.text)
-      || (post.image !== undefined && (!nonempty(post.image) || !/^[a-z0-9][a-z0-9_-]*\.(?:webp|jpe?g|png)$/i.test(post.image)))
+      || (post.image !== undefined && (!nonempty(post.image) || !/^(?:news\/)?[a-z0-9][a-z0-9_-]*\.(?:webp|jpe?g|png)$/i.test(post.image)))
       || (post.description !== undefined && !nonempty(post.description))
       || (post.imageAlt !== undefined && typeof post.imageAlt !== 'string') || !/^\d{4}-\d{2}-\d{2}$/.test(post.date)
       || !Number.isFinite(Date.parse(post.date)) || new Date(post.date).toISOString().slice(0, 10) !== post.date

@@ -32,7 +32,7 @@ test('contacts show the official MAX icon and the verified company link', () => 
     const html = pages.get(route);
     const note = html.match(/<div class="messenger-note">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(note, route);
-    assert.match(note.replace(/<[^>]+>/g, ''), /Напишите нам в MAX или свяжитесь с нами удобным для вас способом/);
+    assert.equal(note.match(/<p>(.*?)<\/p>/)[1].replace(/<[^>]+>/g, ''), 'Напишите нам в MAX');
     assert.equal((note.match(/<img\b/g) ?? []).length, 1);
     assert.match(note, /messenger-max\.svg/);
     assert.deepEqual([...note.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href), [company.max]);
@@ -130,6 +130,21 @@ test('one news feed links every static article, with only the latest three on th
       assert.equal(article.image, undefined);
     }
     assert.equal(graph.find(item => item['@type'] === 'BreadcrumbList').itemListElement[1].item, `${company.origin}/news/`);
+  }
+});
+
+test('the three approved news covers appear on the home page, feed and article pages', () => {
+  const covers = {
+    'prepare-cargo-for-delivery': 'cargo-loading.webp',
+    'truck-parts-by-vin': 'compare-truck-filters.webp',
+    'when-truck-needs-diagnostics': 'truck-diagnostics.webp',
+  };
+  const homeNews = pages.get('').match(/<section class="detail-wrap news-section"[\s\S]*?<\/section>/)[0];
+  for (const [slug, image] of Object.entries(covers)) {
+    const src = `src="/images/news/${image}"`;
+    assert.ok(pages.get('news').includes(src), slug);
+    assert.ok(pages.get(`news/${slug}`).includes(src), slug);
+    if (homeNews.includes(`href="/news/${slug}/"`)) assert.ok(homeNews.includes(src), slug);
   }
 });
 

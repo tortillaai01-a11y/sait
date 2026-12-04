@@ -13,7 +13,7 @@ const scenes = ['parts', 'service', 'cargo'];
 export function messengerNote() {
   return `<div class="messenger-note">
     <img src="${imageUrl('messenger-max.svg')}" width="26" height="26" loading="lazy" alt="">
-    <p>Напишите нам в <a href="${company.max}" target="_blank" rel="noopener noreferrer">MAX</a> или свяжитесь с нами удобным для вас способом</p>
+    <p>Напишите нам в <a href="${company.max}" target="_blank" rel="noopener noreferrer">MAX</a></p>
   </div>`;
 }
 
