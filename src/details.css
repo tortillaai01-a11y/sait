@@ -138,12 +138,11 @@
 .channels > div > a { font-size: clamp(1rem, 1.8vw, 1.4rem); font-weight: 700; overflow-wrap: anywhere; }
 .channels p { margin-top: 8px; }
 .channels p a { text-decoration: underline; text-underline-offset: .24em; }
-.messenger-note p { margin: 0; max-width: 29ch; color: #dce5f7; line-height: 1.5; }
+.messenger-note { display: flex; align-items: flex-start; gap: 9px; }
+.messenger-note img { display: block; flex-shrink: 0; }
+.messenger-note p { margin: 0; max-width: 35ch; color: #dce5f7; line-height: 1.5; }
+.messenger-note a { font-weight: 750; text-decoration: underline; text-underline-offset: .24em; }
 .channels .messenger-note { margin-top: 12px; }
-.messenger-list { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 16px; margin: 12px 0 0; padding: 0; list-style: none; }
-.messenger-list li { display: inline-flex; align-items: center; gap: 7px; color: #dce5f7; font-size: .9rem; }
-.messenger-list img { display: block; flex-shrink: 0; }
-.messenger-list .messenger-primary { color: var(--paper); font-weight: 750; }
 
 .answers { min-width: 0; }
 .answers details { border-top: 1px solid var(--line); }

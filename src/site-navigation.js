@@ -1,4 +1,5 @@
 import { base, imageUrl, page } from './site-paths.js';
+import { company } from './company.js';
 export { base, imageUrl, page, videoUrl } from './site-paths.js';
 const logo = `<img src="${imageUrl('logo-white.png')}" width="180" height="115" alt="КОМ-АВТО">`;
 
@@ -11,11 +12,8 @@ const scenes = ['parts', 'service', 'cargo'];
 
 export function messengerNote() {
   return `<div class="messenger-note">
-    <p>Напишите нам в MAX или любой удобный вам мессенджер</p>
-    <ul class="messenger-list" aria-label="Мессенджеры">
-      <li class="messenger-primary"><img src="${imageUrl('messenger-max.svg')}" width="26" height="26" loading="lazy" alt="">MAX</li>
-      <li><img src="${imageUrl('messenger-whatsapp.svg')}" width="21" height="21" loading="lazy" alt="">WhatsApp</li>
-    </ul>
+    <img src="${imageUrl('messenger-max.svg')}" width="26" height="26" loading="lazy" alt="">
+    <p>Напишите нам в <a href="${company.max}" target="_blank" rel="noopener noreferrer">MAX</a> или свяжитесь с нами удобным для вас способом</p>
   </div>`;
 }
 

@@ -15,7 +15,7 @@ const imageNames = new Set([
   'hero-truck.webp', 'parts-detail-mobile.webp', 'service-detail-mobile.webp',
   'hero-truck-detail-mobile.webp', 'service-workshop.webp', 'service-workshop-detail-mobile.webp',
   'detail-video-parts.webp', 'detail-video-service.webp', 'detail-video-cargo.webp',
-  'contact-road.webp', 'office-entrance.webp', 'messenger-max.svg', 'messenger-whatsapp.svg',
+  'contact-road.webp', 'office-entrance.webp', 'messenger-max.svg',
   ...posts.flatMap(post => post.image ? [post.image] : []),
 ]);
 const images = Object.fromEntries(await Promise.all([...imageNames].map(async (name) => {

@@ -27,20 +27,22 @@ test('all commercial routes expose their unique page metadata and content in the
   assert.equal(new Set(descriptions).size, publicPages.length);
 });
 
-test('contacts show official messenger icons without unconfirmed links', () => {
+test('contacts show the official MAX icon and the verified company link', () => {
   for (const route of ['', 'contacts']) {
     const html = pages.get(route);
     const note = html.match(/<div class="messenger-note">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(note, route);
-    assert.match(note, /Напишите нам в MAX или любой удобный вам мессенджер/);
-    assert.match(note, /messenger-primary.*messenger-max\.svg/);
-    assert.match(note, /messenger-whatsapp\.svg/);
-    assert.doesNotMatch(note, /<(?:a|button)\b/);
+    assert.match(note.replace(/<[^>]+>/g, ''), /Напишите нам в MAX или свяжитесь с нами удобным для вас способом/);
+    assert.equal((note.match(/<img\b/g) ?? []).length, 1);
+    assert.match(note, /messenger-max\.svg/);
+    assert.deepEqual([...note.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href), [company.max]);
     for (const link of [company.servicePhone.href, company.cargoPhone.href, `mailto:${company.email}`]) {
       assert.ok(html.includes(`href="${link}"`), route);
     }
   }
-  for (const html of pages.values()) assert.doesNotMatch(html, /https:\/\/t\.me\//);
+  for (const route of [...publicPages, 'privacy', '404']) {
+    assert.doesNotMatch(pages.get(route) ?? renderDocument(template, route), /telegram|whatsapp|t\.me\/|wa\.me\//i);
+  }
 });
 
 test('the static home includes crawlable detail links and its no-script reading layout', () => {
