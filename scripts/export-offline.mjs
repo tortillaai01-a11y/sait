@@ -14,6 +14,7 @@ const imageNames = new Set([
   'logo-white.png', 'logo-emblem.png', 'favicon-emblem.png', 'parts.webp', 'service.webp',
   'hero-truck.webp', 'parts-detail-mobile.webp', 'service-detail-mobile.webp',
   'hero-truck-detail-mobile.webp', 'service-workshop.webp', 'service-workshop-detail-mobile.webp',
+  'detail-video-parts.webp', 'detail-video-service.webp', 'detail-video-cargo.webp',
   'contact-road.webp', 'office-entrance.webp',
   ...posts.map(post => post.image),
 ]);
@@ -23,6 +24,10 @@ const images = Object.fromEntries(await Promise.all([...imageNames].map(async (n
   return [name, `data:image/${extension === 'jpg' ? 'jpeg' : extension};base64,${data.toString('base64')}`];
 })));
 const movie = await readFile(resolve(root, 'public/video/master-web.mp4'));
+const detailMovies = Object.fromEntries(await Promise.all(['parts', 'service', 'cargo'].map(async (theme) => {
+  const data = await readFile(resolve(root, 'public/videos', theme + '.mp4'));
+  return [theme, `data:video/mp4;base64,${data.toString('base64')}`];
+})));
 
 const entry = 'virtual:kom-avto-offline';
 const paths = 'virtual:kom-avto-offline-paths';
@@ -97,6 +102,8 @@ const result = await build({
         export const base = '#parts';
         export const page = (name) => '#page=' + name;
         export const imageUrl = (name) => images[name];
+        const detailMovies = ${JSON.stringify(detailMovies)};
+        export const detailVideoUrl = (theme) => detailMovies[theme];
         export const videoUrl = "data:video/mp4;base64,${movie.toString('base64')}";
       `;
     },

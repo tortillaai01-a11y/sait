@@ -111,7 +111,7 @@ export function renderDocument(template, route, base = '/') {
   const home = route === '';
   const body = home ? renderHome(posts) : renderDetails(route, posts).html;
   const prefixed = base === '/' ? body :
-    body.replace(/\b(href|src|srcset)="\/(?!\/)/g, (_, key) => `${key}="${base}`);
+    body.replace(/\b(href|src|srcset|poster)="\/(?!\/)/g, (_, key) => `${key}="${base}`);
 
   const tags = [
     `<title>${escapeHtml(info.title)}</title>`,

@@ -57,17 +57,21 @@ test('all pages have one digital transport footer and only cargo expands the doc
   }
 });
 
-test('service pages declare only their chapter and keep a static image without loading video', () => {
+test('service pages each render their own muted looping video with a static poster', () => {
   for (const [route, chapter] of [['parts', 'parts'], ['truckrepairs', 'service'], ['cargotransportation', 'cargo']]) {
     const html = pages.get(route);
     assert.deepEqual([...html.matchAll(/data-detail-clip="([^"]+)"/g)].map(([,name]) => name), [chapter]);
     const video = html.match(/<video[^>]*>/g);
     assert.equal(video.length, 1, route);
-    assert.match(video[0], /muted playsinline preload="none"/);
-    assert.doesNotMatch(video[0], /\bsrc=/);
+    assert.ok(video[0].includes(`src="/videos/${chapter}.mp4"`), route);
+    assert.ok(video[0].includes(`poster="/images/detail-video-${chapter}.webp"`), route);
+    assert.match(video[0], /autoplay muted loop playsinline preload="metadata"/);
+    assert.doesNotMatch(video[0], /\bcontrols\b/);
   }
   assert.match(pages.get('truckrepairs'), /srcset="\/images\/service-workshop-detail-mobile\.webp"/);
-  for (const route of ['', 'news', 'contacts']) assert.doesNotMatch(pages.get(route), /data-detail-clip/);
+  for (const route of ['', 'news', 'contacts']) assert.doesNotMatch(pages.get(route), /data-detail-clip|\/videos\//);
+  const prefixed = renderDocument(template, 'parts', '/sait/');
+  assert.match(prefixed, /src="\/sait\/videos\/parts\.mp4" poster="\/sait\/images\/detail-video-parts\.webp"/);
 });
 
 test('sitemap covers every canonical page and the 404 page is not canonical', () => {

@@ -38,7 +38,7 @@ npm run preview
 npm run export:html -- KOM-AVTO-DRUGU.html
 ```
 
-Изображения, стили, JavaScript и фильм входят в один файл. Разделы «Подробнее» открываются внутри того же документа, а кнопка «Назад» возвращает к исходной главе.
+Изображения, стили, JavaScript, главный фильм и ролики трёх услуг входят в один файл. Разделы «Подробнее» открываются внутри того же документа, а кнопка «Назад» возвращает к исходной главе.
 
 `scripts/render-document.mjs` добавляет метаданные и структурированные данные к шаблонам страниц. `src/company.js` содержит общие реквизиты, а `src/main.js` — контент страниц `/parts/`, `/truckrepairs/`, `/cargotransportation/`, `/contacts/` и `/privacy/`. `src/bootstrap.js` подключает навигацию и интерактивность к готовому HTML. Главная использует `src/premium.js` и `src/premium.css`, мультимедиа — `src/chapter-navigation.js` и `src/master-film.js`.
 

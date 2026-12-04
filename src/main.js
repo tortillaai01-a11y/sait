@@ -2,6 +2,7 @@ import { base, bindMenu, imageUrl, page, siteFooter, siteHeader } from './site-n
 import { address, company, directions, map } from './company.js';
 import { breadcrumbs, newsArticle, newsIndex } from './news.js';
 import { bindDetailFilm } from './detail-film.js';
+import { detailVideoUrl } from './site-paths.js';
 
 const { servicePhone, cargoPhone, email, telegram } = company;
 
@@ -118,7 +119,8 @@ function relatedLinks(activeRoute) {
 }
 
 function serviceContent(service, route) {
-  const { theme, image } = service;
+  const { theme } = service;
+  const poster = imageUrl(`detail-video-${theme}.webp`);
   return `${hero(service, `<div class="detail-actions">
     <a class="main-cta" href="${service.phone.href}">${service.action}</a>
     <a class="detail-link" href="#services">Посмотреть услуги</a>
@@ -131,8 +133,8 @@ function serviceContent(service, route) {
     <div class="detail-wrap detail-section process-layout">
       <h2>Как начать</h2>
       <div class="process-shot shot-${theme}" data-detail-clip="${theme}" aria-hidden="true">
-        <img src="${imageUrl(image)}" loading="lazy" decoding="async" alt="">
-        <video muted playsinline preload="none" disablepictureinpicture></video>
+        <img src="${poster}" decoding="async" alt="">
+        <video src="${detailVideoUrl(theme)}" poster="${poster}" autoplay muted loop playsinline preload="metadata" disablepictureinpicture></video>
       </div>
       <ol class="process-list">${service.steps.map(([title, text], index) => `<li><span aria-hidden="true">0${index + 1}</span><div><h3>${title}</h3><p>${text}</p></div></li>`).join('')}</ol>
     </div>
