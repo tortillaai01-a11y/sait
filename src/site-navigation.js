@@ -1,0 +1,46 @@
+import { base, imageUrl, page } from './site-paths.js';
+export { base, imageUrl, page, videoUrl } from './site-paths.js';
+export const logo = `<img src="${imageUrl('logo-white.png')}" width="180" height="115" alt="КОМ-АВТО">`;
+
+const sections = [
+  ['parts', 'Запчасти'],
+  ['truckrepairs', 'Сервис'],
+  ['cargotransportation', 'Перевозки'],
+];
+const scenes = ['parts', 'service', 'cargo'];
+
+export function siteHeader(current = null) {
+  const onHome = current === null;
+  const contacts = onHome ? '#contacts' : page('contacts');
+  const active = (name) => current === name ? ' aria-current="page"' : '';
+
+  return `<header class="site-head">
+    <a class="brand" href="${onHome ? '#parts' : base}" aria-label="КОМ-АВТО — начало сайта"><img src="${imageUrl('logo-emblem.png')}" width="85" height="86" alt=""><span>КОМ-АВТО</span></a>
+    <button class="menu-button" type="button" aria-label="Меню" aria-expanded="false" aria-controls="navigation"><i aria-hidden="true"></i></button>
+    <nav class="nav" id="navigation" aria-label="Основная навигация">
+      ${sections.map(([name, label], index) => `<a href="${onHome ? '#' + scenes[index] : page(name)}"${active(name)}><span aria-hidden="true">0${index + 1}</span>${label}</a>`).join('')}
+      <a href="${page('news')}"${current === 'news' || current?.startsWith('news/') ? ' aria-current="page"' : ''}>Новости</a>
+      <a class="mobile-contact" href="${contacts}"${active('contacts')}>Контакты</a>
+    </nav>
+    <a class="contact-head" href="${contacts}"${active('contacts')}>Связаться</a>
+  </header>`;
+}
+
+export function bindMenu(signal) {
+  const menu = document.querySelector('.menu-button');
+  const navigation = document.querySelector('#navigation');
+  const opened = () => menu.getAttribute('aria-expanded') === 'true';
+  const setOpen = (open) => menu.setAttribute('aria-expanded', String(open));
+
+  menu.addEventListener('click', () => setOpen(!opened()), { signal });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !opened()) return;
+    setOpen(false);
+    menu.focus();
+  }, { signal });
+  document.addEventListener('pointerdown', (event) => {
+    if (opened() && !navigation.contains(event.target) && !menu.contains(event.target)) setOpen(false);
+  }, { passive: true, signal });
+
+  return () => setOpen(false);
+}

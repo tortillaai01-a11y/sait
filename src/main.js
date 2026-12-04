@@ -1,142 +1,238 @@
-import './style.css';
-import './redesign.css';
+import { base, bindMenu, imageUrl, logo, page, siteHeader } from './site-navigation.js';
+import { address, company, directions, map } from './company.js';
+import { breadcrumbs, newsArticle, newsIndex } from './news.js';
 
-const phone = '+7 (920) 014-00-62';
-const personal = `<a href="tel:+79200140062">${phone}</a>`;
-const arrow = '<span aria-hidden="true">↗</span>';
-const services = [
-  { id: 'parts', path: '/', name: 'Автозапчасти', number: '01', title: 'Детали, которые<br>решают всё.', description: 'Подберём запчасти для грузовой и коммерческой техники. От расходников до сложных узлов.', action: 'Подобрать запчасть', label: 'Запчасти', tags: 'Двигатель · Трансмиссия · Ходовая', icon: '⚙', items: ['Детали для технического обслуживания', 'Двигатель и топливная система', 'Трансмиссия и сцепление', 'Тормоза и пневматическая система', 'Ходовая и рулевое управление', 'Электрика, охлаждение и детали кузова'] },
-  { id: 'service', path: '/truckrepairs', name: 'Грузовой автосервис', number: '02', title: 'Вернём технику<br>в работу.', description: 'Техническое обслуживание, ремонт грузовых автомобилей и помощь на дороге в Арзамасе и районе.', action: 'Обсудить ремонт', label: 'Сервис', tags: 'ТО · Диагностика · Ремонт', icon: '↗', items: ['Техническое обслуживание грузовиков', 'Ремонт двигателей и коробок передач', 'Ремонт ходовой тягачей и полуприцепов', 'Автоэлектрик и сварочные работы', 'Грузовой шиномонтаж', 'Выездной ремонт в Арзамасе и районе'] },
-  { id: 'cargo', path: '/cargotransportation', name: 'Перевозка грузов', number: '03', title: 'Ваш груз.<br>Наш маршрут.', description: 'Организуем перевозку по России и СНГ. Подберём транспорт и поможем с документами.', action: 'Запросить расчёт', label: 'Перевозки', tags: 'Россия и СНГ · Логистика', icon: '⇄', items: ['Междугородние грузоперевозки', 'Подбор транспорта и маршрута', 'Перевозки с температурным режимом', 'Организация страхования груза', 'Сопровождение и документы', 'Согласование оплаты с НДС и без НДС'] },
-];
-const base = import.meta.env.BASE_URL;
-const path = base !== '/' ? (new URLSearchParams(location.search).get('page') ? '/' + new URLSearchParams(location.search).get('page') : '/') : location.pathname.replace(/\/$/, '') || '/';
-const current = services.find(s => s.path === path);
-const home = path === '/';
-const nav = `<a href="/#x-directions">Направления</a><a href="/contacts">Контакты</a>`;
-const brand = `<a class="brand" href="/" aria-label="КОМ-АВТО — главная"><img class="official-logo" src="${base}images/logo-white.png" alt="КОМ-АВТО. Грузоперевозки · Запчасти · Ремонт" width="180" height="115"></a>`;
-const button = (text, id = 'parts', cls = 'button') => `<button class="${cls}" data-contact="${id}">${text}${arrow}</button>`;
-const sectionHead = (label, title, desc = '') => `<div class="section-head"><div><p class="eyebrow"><span></span>${label}</p><h2>${title}</h2></div>${desc ? `<p class="section-description">${desc}</p>` : ''}</div>`;
+const { servicePhone, cargoPhone, email, telegram } = company;
 
-function serviceArt(id) {
-  const svgStart = `<svg viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="metal-${id}" x1="70" y1="10" x2="240" y2="195" gradientUnits="userSpaceOnUse"><stop stop-color="#eeeae3"/><stop offset=".35" stop-color="#93958f"/><stop offset=".58" stop-color="#303434"/><stop offset=".8" stop-color="#c6c5bc"/><stop offset="1" stop-color="#555a57"/></linearGradient></defs>`;
-  if (id === 'parts') return svgStart + `<g transform="translate(160 100) rotate(-20)"><circle r="80" stroke="currentColor" opacity=".2" stroke-dasharray="3 6"/><circle r="67" fill="url(#metal-parts)" stroke="#b9bcb4" stroke-width="2"/><circle r="53" stroke="#373b37" stroke-width="5"/><circle r="46" stroke="#e5e5db" stroke-width="2"/><circle r="23" fill="#191c1a" stroke="#a3a99b" stroke-width="7"/>${Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30})"><path d="M-7-57 -6-72 6-72 7-57" fill="url(#metal-parts)" stroke="#9a9f94"/><circle cx="0" cy="-35" r="4" fill="#343832"/></g>`).join('')}</g><path d="M35 40h35m-18-18v36M250 160h35m-18-18v36" stroke="currentColor" opacity=".4"/><path d="M30 177h260" stroke="currentColor" opacity=".2"/>` + '</svg>';
-  if(id === 'service') return svgStart + `<g transform="translate(165 100) rotate(35)"><path d="M-28-76C-62-65-66-15-26 4L-22 71Q0 101 22 71L26 4C66-15 62-65 28-76V-35L0-18-28-35Z" fill="url(#metal-service)" stroke="#bdc0b6" stroke-width="2"/><path d="M0 11v49" stroke="#373d37" stroke-width="8" stroke-linecap="round"/><circle cy="70" r="8" fill="#242a24" stroke="#c5c7bd" stroke-width="2"/></g><circle cx="165" cy="100" r="86" stroke="currentColor" stroke-dasharray="3 6" opacity=".2"/><path d="M30 45h50m-25-25v50M250 155h40m-20-20v40" stroke="currentColor" opacity=".4"/>` + '</svg>';
-  return svgStart + `<path d="M25 164h270M25 154l70-45 63 26 123-93" stroke="currentColor" opacity=".35" stroke-dasharray="3 5"/><g transform="translate(30 30)"><path d="M0 65h145V7H0Z" fill="url(#metal-cargo)"/><path d="M145 24h44l36 42v40h-80Z" fill="#ff5b29" stroke="#ff9b67"/><path d="M153 32h30l24 29h-54Z" fill="#272b29" stroke="#90988a"/><path d="M0 70h225v18H0Z" fill="#555b56"/>${[42,119,190].map(x=>`<circle cx="${x}" cy="91" r="20" fill="#101310" stroke="#565f54" stroke-width="5"/><circle cx="${x}" cy="91" r="9" fill="#b5b9b0"/>`).join('')}<path d="M16 20v37m15-37v37m15-37v37m15-37v37m15-37v37m15-37v37m15-37v37m15-37v37" stroke="#272e27" opacity=".45"/></g><circle cx="30" cy="164" r="5" fill="currentColor"/><circle cx="281" cy="42" r="5" fill="currentColor"/>` + '</svg>';
+const services = {
+  parts: {
+    label: 'Запчасти', eyebrow: 'Арзамас и регионы', title: 'Запчасти<br><em>для грузовиков</em>',
+    image: 'parts.webp', theme: 'parts', alt: 'Турбокомпрессор грузового двигателя крупным планом',
+    description: 'Пришлите VIN, артикул или фото маркировки. Сверим применяемость, уточним наличие и подскажем, как получить деталь в Арзамасе или другом городе',
+    benefit: 'Сверяем номер и комплектацию перед заказом. Если узел уже меняли, учитываем маркировку установленного агрегата',
+    phone: servicePhone, action: 'Подобрать запчасть', subject: 'Подбор запчасти',
+    fields: ['Марка и модель', 'VIN или артикул (если есть)', 'Какая деталь нужна', 'Город доставки'],
+    scope: 'Какие запчасти подбираем',
+    items: [
+      ['Двигатель и топливная система', 'Детали двигателя, охлаждения и выпуска'],
+      ['Трансмиссия и ходовая', 'Комплектующие для трансмиссии, подвески и рулевого управления'],
+      ['Тормоза и пневматика', 'Детали тормозной и пневматической систем'],
+      ['Электрика и климат', 'Электрооборудование, отопление и кондиционирование'],
+      ['ТО, кузов и салон', 'Расходники для обслуживания, кузовные детали и дополнительное оборудование'],
+    ],
+    note: 'MAN, Volvo, Scania, DAF, Iveco, Mercedes-Benz и Renault Trucks',
+    steps: [
+      ['Расскажите о технике', 'Назовите марку и модель. Если есть VIN, артикул или фото маркировки, приложите их'],
+      ['Уточним совместимость', 'Сверим, для какого узла нужна деталь, и обсудим подходящие варианты'],
+      ['Согласуем заказ', 'Уточним наличие, цену, сроки и способ получения'],
+    ],
+    questions: [
+      ['Можно обратиться без артикула?', 'Да. Начнём с марки, модели и описания детали. VIN или фото маркировки помогут уточнить подбор'],
+      ['Можно заказать грузовые запчасти в другой город области?', 'Да. Пришлите VIN, артикул или фото маркировки и назовите населённый пункт. Подберём деталь, проверим наличие и согласуем способ получения, стоимость и срок доставки'],
+    ],
+  },
+  truckrepairs: {
+    label: 'Грузовой автосервис', eyebrow: 'Арзамас и район', title: 'Грузовой<br><em>автосервис</em>',
+    image: 'service.webp', theme: 'service', alt: 'Механик работает с двигателем грузового автомобиля',
+    description: 'Если пропала тяга, появился шум или загорелась ошибка, опишите симптомы. Найдём причину и обсудим объём работ. При необходимости согласуем выезд по Арзамасу и району',
+    benefit: 'Начинаем с диагностики. После осмотра обсуждаем с вами, какие работы нужны, какие запчасти потребуются и когда можно принять машину',
+    phone: servicePhone, action: 'Записаться в сервис', subject: 'Запись в грузовой сервис',
+    fields: ['Марка и модель техники', 'Какая работа нужна или что произошло', 'Местоположение (если нужен выезд)', 'Контактный телефон'],
+    scope: 'Ремонт и обслуживание грузовиков',
+    items: [
+      ['Диагностика и ТО', 'Обслуживаем грузовики, автобусы, прицепы и полуприцепы'],
+      ['Двигатели и коробки передач', 'Диагностируем неисправности и выполняем ремонт двигателя и КПП'],
+      ['Ходовая', 'Ремонтируем ходовую тягачей и полуприцепов'],
+      ['Автоэлектрика и сварка', 'Выполняем работы по автоэлектрике и сварку'],
+      ['Грузовой шиномонтаж', 'Назовите размер шин и число колёс при записи. Уточним доступное время и место приёма в Арзамасе'],
+      ['Выездной ремонт', 'Если техника не может доехать до сервиса, позвоните и сообщите её местоположение'],
+    ],
+    steps: [
+      ['Опишите неисправность', 'Назовите модель техники, симптомы и сообщите, может ли она двигаться'],
+      ['Согласуем осмотр', 'Уточним, где принять технику, и обсудим возможность выезда, если он нужен'],
+      ['Обсудим работы', 'По итогам осмотра согласуем объём ремонта, запчасти, стоимость и сроки'],
+    ],
+    questions: [
+      ['Куда обращаться при поломке на дороге?', 'Позвоните в сервис и сообщите точное место, модель техники и характер поломки. Возможность выезда уточнит специалист'],
+      ['Ремонтируете прицепы и полуприцепы?', 'Да, обслуживаем и ремонтируем ходовую полуприцепов. Конкретную работу можно уточнить по телефону'],
+    ],
+  },
+  cargotransportation: {
+    label: 'Грузоперевозки', eyebrow: 'Россия и СНГ', title: 'Грузовые<br><em>перевозки</em>',
+    image: 'hero-truck.webp', theme: 'cargo', alt: 'Грузовой тягач с полуприцепом на трассе на закате',
+    description: 'Сообщите маршрут, вес, сроки и условия погрузки. Подберём машину под ваш груз и согласуем документы для рейса по России или СНГ',
+    benefit: 'Учитываем габариты, подъезд к складу, температурный режим и время погрузки ещё до подачи машины',
+    phone: cargoPhone, action: 'Рассчитать перевозку', subject: 'Расчёт грузоперевозки',
+    fields: ['Откуда и куда', 'Тип груза, вес и габариты', 'Дата отправки', 'Особые условия', 'Контактный телефон'],
+    scope: 'Что можем организовать',
+    note: 'Для расчёта уточните, что отправляете: запчасти, оборудование, стройматериалы, продукты или другой груз',
+    items: [
+      ['Междугородние рейсы', 'Подбираем транспорт под маршрут, вес и габариты груза'],
+      ['Температурные перевозки', 'Подбираем транспорт для продуктов и других грузов, требующих заданной температуры'],
+      ['Сопровождение и документы', 'Согласуем условия рейса и поможем с оформлением перевозочных документов'],
+      ['Страхование груза', 'По запросу обсудим оформление страховки и её условия'],
+      ['Оплата', 'Возможна оплата с НДС и без НДС. Детали согласуем при расчёте'],
+    ],
+    steps: [
+      ['Сообщите параметры груза', 'Нужны пункты отправки и доставки, вес, габариты, дата и особые требования'],
+      ['Подберём транспорт', 'Обсудим маршрут, подходящую машину и условия перевозки'],
+      ['Согласуем рейс', 'Уточним стоимость, сроки и документы до отправки'],
+    ],
+    questions: [
+      ['Можно перевозить груз с температурным режимом?', 'Да. Укажите требуемый диапазон температуры при расчёте, чтобы мы могли подобрать транспорт'],
+      ['Как узнать цену?', 'Позвоните в отдел перевозок или откройте письмо с шаблоном и укажите маршрут, дату и параметры груза'],
+      ['Можно заказать машину из другого города Нижегородской области?', 'Да, можно запросить расчёт для рейса с отправлением или доставкой в другом городе. Укажите оба адреса, дату, вес и габариты груза. Подтвердим возможность подачи машины под ваш маршрут'],
+    ],
+  },
+};
+
+const mail = (service) => `mailto:${email}?subject=${encodeURIComponent(service.subject)}&body=${encodeURIComponent(service.fields.map(field => field + ': ').join('\r\n'))}`;
+
+function hero({ label, eyebrow = label, title, description, image, alt = '', theme }, actions = '') {
+  const mobile = image && ['parts', 'service', 'cargo'].includes(theme) ? image.replace('.webp', '-detail-mobile.webp') : '';
+  const art = image ? `<picture class="detail-media">
+    ${mobile ? `<source media="(max-width: 600px)" srcset="${imageUrl(mobile)}">` : ''}
+    <img src="${imageUrl(image)}" alt="${alt}" fetchpriority="high">
+  </picture>` : '';
+  return `<section class="detail-hero ${image ? 'with-image' : ''} theme-${theme}" aria-labelledby="page-title">
+    ${art}
+    <div class="detail-wrap hero-copy">
+      ${label && theme !== 'legal' ? breadcrumbs([[label]]) : `<a class="back-to-story" href="${base}">На главную</a>`}
+      <p class="eyebrow">${eyebrow}</p>
+      <h1 id="page-title">${title}</h1>
+      ${description ? `<p class="detail-lead">${description}</p>` : ''}
+      ${actions}
+    </div>
+  </section>`;
 }
 
-function homeContent() {
-  return `<section class="hero cinematic-hero" aria-labelledby="hero-title">
-    <div class="hero-grid" aria-hidden="true"></div>
-    <div class="hero-vertical" aria-hidden="true">КОМ—АВТО / В ДВИЖЕНИИ</div>
-    <img class="hero-image" src="${base}images/truck.webp" alt="Жёлтый грузовой тягач MAN" fetchpriority="high" width="1080" height="686">
-    <div class="hero-shade"></div>
-    <div class="container hero-content"><div class="hero-meta"><p class="eyebrow"><span></span>ГРУЗОВАЯ ТЕХНИКА. БОЛЬШИЕ ЗАДАЧИ.</p><span>АРЗАМАС / РОССИЯ И СНГ</span></div>
-      <h1 id="hero-title"><span class="hero-word">СИЛА</span><span class="hero-word hero-word-outline">В ДВИЖЕНИИ<span class="title-dot">.</span></span></h1>
-      <div class="hero-caption"><span class="caption-index">[ 01 — 03 ]</span><p class="hero-description">Пока вы строите бизнес,<br>мы заботимся о том,<br>что приводит его в движение.</p><div class="hero-actions"><a class="button" href="#directions">Выбрать направление ${arrow}</a><a class="hero-phone" href="tel:+79200140062">${phone} ${arrow}</a></div></div>
-      <a class="hero-stamp" href="#directions" aria-label="Узнать о запчастях, сервисе и перевозках"><span>ЗАПЧАСТИ / СЕРВИС</span><strong>↗</strong><span>ПЕРЕВОЗКИ / КОМ-АВТО</span></a>
-      <div class="hero-bottom"><span>ТРИ НАПРАВЛЕНИЯ. ОДНА КОМАНДА.</span><span class="scroll-prompt">ЛИСТАЙТЕ ДАЛЬШЕ <span aria-hidden="true">↓</span></span></div>
+function relatedLinks(activeRoute) {
+  return `<nav class="related-links" aria-label="Другие направления">
+    ${Object.entries(services).filter(([name]) => name !== activeRoute).map(([name, service]) => `
+      <a href="${page(name)}">
+        <img src="${imageUrl(service.image)}" loading="lazy" decoding="async" alt="">
+        <span>${service.label}</span>
+      </a>`).join('')}
+  </nav>`;
+}
+
+function serviceContent(service, route) {
+  return `${hero(service, `<div class="detail-actions">
+    <a class="main-cta" href="${service.phone.href}">${service.action}</a>
+    <a class="detail-link" href="#services">Посмотреть услуги</a>
+  </div>`)}
+  <section id="services" class="detail-wrap detail-section split-section">
+    <div><h2>${service.scope}</h2><p class="supporting-text">${service.benefit}</p>${service.note ? `<p class="supporting-text">${service.note}</p>` : ''}</div>
+    <dl class="service-list">${service.items.map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl>
+  </section>
+  <section class="process-zone">
+    <div class="process-photo" aria-hidden="true"><img src="${imageUrl(service.image)}" loading="lazy" alt=""></div>
+    <div class="detail-wrap detail-section">
+      <h2>Как начать</h2>
+      <ol class="process-list">${service.steps.map(([title, text], index) => `<li><span aria-hidden="true">0${index + 1}</span><h3>${title}</h3><p>${text}</p></li>`).join('')}</ol>
     </div>
   </section>
-  <div class="motion-strip" aria-label="Запчасти. Сервис. Перевозки."><div class="motion-track" aria-hidden="true">${Array.from({length:4},()=>'<span>ЗАПЧАСТИ</span><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1v22M1 12h22M4 4l16 16M20 4 4 20"/></svg></i><span>СЕРВИС</span><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1v22M1 12h22M4 4l16 16M20 4 4 20"/></svg></i><span>ПЕРЕВОЗКИ</span><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1v22M1 12h22M4 4l16 16M20 4 4 20"/></svg></i>').join('')}</div></div>
-  <div class="brands"><div class="container"><span>РАБОТАЕМ С МАРКАМИ</span><div>MAN</div><div>VOLVO</div><div>SCANIA</div><div>DAF</div><div>IVECO</div><div class="brand-small">Mercedes-Benz</div><div class="brand-small">Renault Trucks</div></div></div>
-  <section class="section container" id="directions">${sectionHead('01 / НАПРАВЛЕНИЯ', 'Большой технике —<br><em>сильная поддержка.</em>', 'От одной детали до целого маршрута.<br>Выберите, что нужно вашему бизнесу.')}
-    <div class="service-grid">${services.map(s => `<article class="service-card ${s.id}"><div class="card-top"><span>${s.number} / ${s.label.toUpperCase()}</span><span class="card-icon" aria-hidden="true">${s.icon}</span></div><div class="service-art" aria-hidden="true">${serviceArt(s.id)}</div><h3>${s.title}</h3><p>${s.description}</p><p class="card-tags">${s.tags}</p>${s.id === 'parts' ? button(s.action, s.id, 'card-link') : `<a class="card-link" href="${s.path}">${s.action}${arrow}</a>`}</article>`).join('')}</div>
+  <section class="detail-wrap detail-section split-section">
+    <h2>Частые вопросы</h2>
+    <div class="answers">${service.questions.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
   </section>
-  <section class="manifesto"><div class="container"><p class="eyebrow">НАША РАБОТА — ВАШЕ ДВИЖЕНИЕ</p><p class="manifesto-title">ГРУЗ ДОЛЖЕН<br><span>ЕХАТЬ.</span><br>БИЗНЕС — <em>РАСТИ.</em></p><div class="manifesto-bottom"><span class="manifesto-mark" aria-hidden="true">↗</span><p>Когда всё связано, всё работает.<br>Запчасти, ремонт и логистика —<br>в руках одной команды.</p></div></div><div class="manifesto-orbit" aria-hidden="true"></div></section>
-  <section class="approach section" id="approach"><div class="container approach-grid"><div>${sectionHead('02 / ПОДХОД К ДЕЛУ', 'Меньше слов.<br><span class="muted">Больше дела.</span>')}<p class="approach-description">Не нужно искать разных подрядчиков для каждой задачи. Расскажите, что нужно, — вместе найдём решение.</p><a class="text-link" href="/contacts">Познакомимся ближе ${arrow}</a></div><div class="steps">${[['01','Разбираемся в задаче','Уточняем модель техники, нужную деталь, характер ремонта или маршрут перевозки.'],['02','Предлагаем решение','Обсуждаем варианты, стоимость и условия до начала работы.'],['03','Включаемся в работу','Согласовываем заказ и остаёмся на связи по вашему вопросу.']].map(([n,t,d])=>`<article><span>${n}</span><div><h3>${t}</h3><p>${d}</p></div></article>`).join('')}</div></div></section>
-  <section class="section container parts-section">${sectionHead('ПОДБОР ПОД ВАШУ ТЕХНИКУ', 'Нужная деталь.<br>Без лишних поисков.', 'Знаете артикул? Отлично.<br>Не знаете? Поможем разобраться.')}<div class="parts-grid">${['Двигатель','Трансмиссия','Тормозная система','Ходовая часть','Электрооборудование','Детали для ТО'].map((n,i)=>`<button class="part" data-contact="parts" data-category="${n}"><span class="part-num">0${i+1}</span><h3>${n}</h3>${arrow}</button>`).join('')}</div></section>
-  ${contactBanner()}`;
+  <section class="service-contact">
+    <div class="detail-wrap detail-section">
+      <h2>Обсудим вашу задачу</h2>
+      <a class="service-phone" href="${service.phone.href}">${service.phone.number}</a>
+      ${route === 'truckrepairs' ? `<p class="supporting-text">Офис компании: ${address}. Перед визитом позвоните, чтобы уточнить адрес приёма техники и время записи</p>` : ''}
+      <div class="detail-actions"><a class="main-cta" href="${mail(service)}">Написать на почту</a><a class="detail-link" href="${page('contacts')}">Все контакты</a></div>
+    </div>
+  </section>
+  <div class="detail-wrap related-wrap">${relatedLinks(route)}</div>`;
 }
 
-function contactBanner() { return `<section class="container contact-banner"><p class="eyebrow">ЕСТЬ ЗАДАЧА? ДАВАЙТЕ ОБСУДИМ.</p><div><h2>Движение начинается<br>с одного звонка.</h2><a href="tel:+79200140062" class="round-arrow" aria-label="Позвонить в КОМ-АВТО">↗</a></div><a class="banner-phone" href="tel:+79200140062">${phone}</a><p>Или напишите нам в <a href="https://t.me/Kom_Avto" target="_blank" rel="noopener noreferrer">Telegram ↗</a></p></section>`; }
-
-function detailContent(s) { return `<section class="detail-hero container"><a class="back-link" href="/">← На главную</a><p class="eyebrow"><span></span>${s.name.toUpperCase()}</p><h1>${s.title}</h1><p>${s.description}</p>${button(s.action,s.id)}</section><section class="container section detail-services">${sectionHead('ЧЕМ ПОМОЖЕМ','Решение под вашу задачу.')}<div class="parts-grid">${s.items.map((item,i)=>`<button class="part" data-contact="${s.id}" data-category="${item}"><span class="part-num">0${i+1}</span><h3>${item}</h3>${arrow}</button>`).join('')}</div><p class="detail-note">Возможность выполнения, стоимость и сроки согласовываются с менеджером по вашей задаче.</p></section>${contactBanner()}`; }
-
-function contactsContent() { return `<section class="container section contact-page"><p class="eyebrow"><span></span>ДАВАЙТЕ ОСТАВАТЬСЯ НА СВЯЗИ</p><h1>Хорошее дело<br>начинается с разговора.</h1><div class="contact-columns"><div class="contact-box"><p class="eyebrow">ЗАПЧАСТИ И СЕРВИС</p><a class="contact-number" href="tel:+79200140062">${phone}</a><p>Подбор деталей и обсуждение ремонта</p><p class="eyebrow">ПЕРЕВОЗКИ</p><a class="contact-number" href="tel:+79202933359">+7 (920) 293-33-59</a><p>Дополнительный контакт: ${personal}</p></div><div class="contact-box"><p class="eyebrow">НАШ ОФИС</p><h2>Арзамас,<br>ул. Калинина, 58</h2><p>Офис 108 · 607220, Нижегородская область</p><a class="text-link" href="https://yandex.ru/maps/?text=Арзамас%20Калинина%2058" target="_blank" rel="noopener noreferrer">Построить маршрут ↗</a><p class="eyebrow">НАПИСАТЬ</p><a href="mailto:Kom-avto52@yandex.ru">Kom-avto52@yandex.ru</a><p><a href="https://t.me/Kom_Avto" target="_blank" rel="noopener noreferrer">Telegram ↗</a></p></div></div><p class="detail-note">Перед визитом уточните время работы и место проведения ремонта по телефону.</p></section>`; }
-
-function privacyContent() { return `<section class="container section legal"><p class="eyebrow">ИНФОРМАЦИЯ О ПРОЕКТЕ</p><h1>Конфиденциальность</h1><p>Это демонстрационная версия нового сайта КОМ-АВТО для обсуждения дизайна. На сайте нет формы отправки персональных данных и не подключена аналитика.</p><p>Кнопки телефона и электронной почты открывают приложения на вашем устройстве. Ссылки на Telegram и карты ведут на внешние сервисы, где действуют их собственные условия обработки данных.</p><p>Перед публикацией здесь необходимо разместить политику обработки персональных данных с актуальными реквизитами оператора и описанием подключённых сервисов.</p><a class="text-link" href="/">Вернуться на главную ↗</a></section>`; }
-
-document.querySelector('#app').innerHTML = `<a class="skip-link" href="#main">Перейти к содержимому</a><div class="topline"><div class="container"><span><i></i> Арзамас · Работаем с задачами по всей России</span><span>Запчасти. Сервис. Перевозки.</span></div></div><header class="header"><div class="container header-inner">${brand}<nav class="desktop-nav" aria-label="Главная навигация">${nav}</nav><div class="header-contact">${personal}<span>На связи по вашему вопросу</span></div><button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav">☰</button></div><nav id="mobile-nav" class="mobile-nav" aria-label="Мобильная навигация" hidden>${nav}${personal}</nav></header><main id="main">${home ? homeContent() : current ? detailContent(current) : path === '/contacts' ? contactsContent() : path === '/privacy' ? privacyContent() : `<section class="container section"><h1>Страница не найдена</h1><a class="button" href="/">На главную ↗</a></section>`}</main><footer class="footer"><div class="container"><div class="footer-top">${brand}<p>Когда техника в порядке,<br>бизнес идёт вперёд.</p><a href="#" class="back-top" aria-label="Вернуться наверх">↑</a></div><div class="footer-grid"><div><p class="footer-label">НАПРАВЛЕНИЯ</p><a href="/#x-directions">Автозапчасти</a><a href="/truckrepairs">Грузовой автосервис</a><a href="/cargotransportation">Перевозка грузов</a></div><div><p class="footer-label">КОНТАКТЫ</p><a href="tel:+79202933359">Перевозки: +7 (920) 293-33-59</a>${personal}<a href="mailto:Kom-avto52@yandex.ru">Kom-avto52@yandex.ru</a></div><div><p class="footer-label">ПРИЕЗЖАЙТЕ</p><a href="/contacts">Арзамас, ул. Калинина, 58<br>офис 108</a><a href="https://t.me/Kom_Avto" target="_blank" rel="noopener noreferrer">Мы в Telegram ↗</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} КОМ-АВТО</span><span>Концепция нового сайта · Версия для обсуждения</span><a href="/privacy">Конфиденциальность</a></div></div></footer><dialog class="contact-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Закрыть окно">×</button><p class="eyebrow">КОМ-АВТО · НА СВЯЗИ</p><h2 id="dialog-title">Обсудим вашу задачу</h2><p id="dialog-description"></p><a id="dialog-phone" class="button" href="tel:+79200140062">${phone} ↗</a><p id="dialog-extra"></p><a class="dialog-telegram" href="https://t.me/Kom_Avto" target="_blank" rel="noopener noreferrer">Написать в Telegram ↗</a><p class="dialog-note">Для обсуждения заказа позвоните или напишите нам.</p></dialog>`;
-
-document.title = home ? 'КОМ-АВТО — ваш бизнес в движении' : `${current?.name || (path === '/contacts' ? 'Контакты' : path === '/privacy' ? 'Конфиденциальность' : 'Страница не найдена')} | КОМ-АВТО`;
-const dialog = document.querySelector('dialog');
-document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', () => {
-  const s = services.find(s => s.id === b.dataset.contact);
-  document.querySelector('#dialog-title').textContent = s.action;
-  document.querySelector('#dialog-description').textContent = b.dataset.category ? `Расскажите менеджеру о задаче: ${b.dataset.category.toLowerCase()}.` : s.id === 'parts' ? 'Подготовьте артикул, VIN или описание нужной детали — поможем с подбором.' : s.id === 'cargo' ? 'Подготовьте маршрут, дату, вес и описание груза. Стоимость уточнит менеджер.' : 'Расскажите, какая техника нуждается в ремонте и что произошло.';
-  const cargo = s.id === 'cargo';
-  document.querySelector('#dialog-phone').href = cargo ? 'tel:+79202933359' : 'tel:+79200140062';
-  document.querySelector('#dialog-phone').textContent = `${cargo ? '+7 (920) 293-33-59' : phone} ↗`;
-  document.querySelector('#dialog-extra').innerHTML = cargo ? `Дополнительный контакт: ${personal}` : '';
-  dialog.showModal();
-}));
-document.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('click',e=>{ if(e.target===dialog && (e.clientX<dialog.getBoundingClientRect().left || e.clientX>dialog.getBoundingClientRect().right || e.clientY<dialog.getBoundingClientRect().top || e.clientY>dialog.getBoundingClientRect().bottom)) dialog.close(); });
-const toggle = document.querySelector('.menu-toggle');
-const mobile = document.querySelector('#mobile-nav');
-toggle.addEventListener('click',()=>{ const open=toggle.getAttribute('aria-expanded')!=='true'; toggle.setAttribute('aria-expanded',String(open)); toggle.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню'); mobile.hidden=!open; toggle.textContent=open?'×':'☰'; });
-mobile.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{ mobile.hidden=true; toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-label','Открыть меню'); toggle.textContent='☰'; }));
-document.addEventListener('keydown',e=>{if(e.key==='Escape' && !mobile.hidden) toggle.click();});
-
-// GitHub Pages serves static files without a route fallback. Query routes keep
-// direct links and reloads working when the project is hosted under /sait/.
-if (base !== '/') {
-  document.querySelectorAll('a[href^="/"]').forEach(link => {
-    const target = link.getAttribute('href');
-    if (target.startsWith('//')) return;
-    const [route, anchor] = target.split('#');
-    link.href = base + (route === '/' ? '' : '?page=' + encodeURIComponent(route.slice(1))) + (anchor ? '#' + anchor : '');
-  });
+function contactsContent() {
+  return `${hero({
+    label: 'Контакты', title: 'На связи<br><em>в Арзамасе</em>', image: 'contact-road.webp', theme: 'contacts',
+    description: address, alt: 'Мокрая трасса на закате',
+  }, `<div class="detail-actions"><a class="main-cta" href="${directions.replace('&', '&amp;')}" target="_blank" rel="noopener noreferrer">Построить маршрут</a><a class="detail-link" href="#channels">Телефоны и почта</a></div>`)}
+  <section class="detail-wrap detail-section" id="channels" aria-labelledby="channels-title">
+    <h2 id="channels-title">Как с нами связаться</h2>
+    <div class="channels">
+      <div><h3>Запчасти и сервис</h3><a href="${servicePhone.href}">${servicePhone.number}</a><p>Подбор деталей, обслуживание и ремонт</p></div>
+      <div><h3>Грузоперевозки</h3><a href="${cargoPhone.href}">${cargoPhone.number}</a><p>Расчёт стоимости и условия рейса</p></div>
+      <div><h3>Написать</h3><a href="mailto:${email}">${email}</a><p><a href="${telegram}" target="_blank" rel="noopener noreferrer">Telegram</a></p></div>
+    </div>
+  </section>
+  <section class="office-zone">
+    <div class="detail-wrap detail-section split-section">
+      <div><h2>Как найти офис</h2><address>${address}<br>${company.region}, ${company.postalCode}</address><p class="supporting-text">Перед визитом в грузовой сервис уточните по телефону, где принимают технику</p><a class="detail-link" href="${map}" target="_blank" rel="noopener noreferrer">Открыть Яндекс Карты</a></div>
+      <figure class="office-map"><img src="${imageUrl('office-entrance.webp')}" width="1121" height="246" loading="lazy" alt="Схема прохода от улицы Калинина к зданию 58"><figcaption>Схема входа в офис</figcaption></figure>
+    </div>
+  </section>`;
 }
 
-// Inline icons keep the interface independent of system symbol fonts.
-const walker = document.createTreeWalker(document.querySelector('#app'), NodeFilter.SHOW_TEXT);
-const iconNodes = [];
-while (walker.nextNode()) if (/[↗⚙⇄]/u.test(walker.currentNode.textContent)) iconNodes.push(walker.currentNode);
-for (const node of iconNodes) {
-  const fragment = document.createDocumentFragment();
-  for (const chunk of node.textContent.split(/([↗⚙⇄])/u)) {
-    if (!/[↗⚙⇄]/u.test(chunk)) { fragment.append(document.createTextNode(chunk)); continue; }
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.classList.add('inline-icon');
-    svg.innerHTML = chunk === '⚙' ? '<path d="M9 3h6l1 4 4 1v6l-4 1-1 5H9l-1-5-4-1V8l4-1z"/><circle cx="12" cy="11.5" r="3"/>' : chunk === '⇄' ? '<path d="M3 8h17m-5-5 5 5-5 5M21 17H4m5-5-5 5 5 5"/>' : '<path d="M5 19 19 5M5 5h14v14"/>';
-    fragment.append(svg);
+function privacyContent() {
+  return `${hero({ label: 'КОМ-АВТО', title: 'Политика<br><em>конфиденциальности</em>', theme: 'legal' })}
+  <article class="detail-wrap detail-section legal-copy">
+    <h2>Локальная версия сайта</h2>
+    <p>В этой версии сайта отсутствуют формы отправки данных и аналитические счётчики. Ссылки на телефон и почту открывают приложения на вашем устройстве</p>
+    <h2>Внешние сервисы</h2>
+    <p>При переходе в Telegram или Яндекс Карты действуют правила соответствующего сервиса</p>
+    <h2>Политика действующего сайта</h2>
+    <p>Документ ООО «КомАвто» для посетителей kom-avto.ru доступен на действующем сайте</p>
+    <a class="main-cta" href="${company.origin}/privacy" target="_blank" rel="noopener noreferrer">Открыть действующую политику</a>
+  </article>`;
+}
+
+export function renderDetails(route, posts = []) {
+  const current = Object.hasOwn(services, route) ? services[route] : null;
+  const post = posts.find(item => item.route === route);
+  let content;
+  let title;
+  let description;
+  if (current) {
+    content = serviceContent(current, route);
+    title = current.label;
+    description = current.description;
+  } else if (post) {
+    content = newsArticle(post);
+    title = post.title;
+    description = post.description;
+  } else if (route === 'news') {
+    content = newsIndex(posts);
+    title = 'Новости';
+    description = 'Практические материалы о грузовой технике, ремонте и перевозках';
+  } else if (route === 'contacts') {
+    content = contactsContent();
+    title = 'Контакты';
+    description = `Телефоны и адрес КОМ-АВТО. ${address}.`;
+  } else if (route === 'privacy') {
+    content = privacyContent();
+    title = 'Политика конфиденциальности';
+    description = 'Информация о конфиденциальности на сайте КОМ-АВТО.';
+  } else {
+    title = 'Страница не найдена';
+    description = 'Перейдите на главную страницу КОМ-АВТО.';
+    content = hero({ label: 'Ошибка 404', title, description, theme: 'legal' });
   }
-  node.replaceWith(fragment);
+
+  const html = `
+    <a class="skip-link" href="#main">Перейти к содержанию</a>
+    ${siteHeader(route)}
+    <main id="main" tabindex="-1">${content}</main>
+    <footer class="detail-footer"><div class="detail-wrap foot">
+      <a href="${base}" class="foot-logo">${logo}</a>
+      <span>© ${new Date().getFullYear()} КОМ-АВТО</span>
+      <a href="${page('news')}">Новости</a>
+      <a href="${page('contacts')}">Контакты</a>
+      <a href="${page('privacy')}">Конфиденциальность</a>
+    </div></footer>`;
+  return { html, title, description };
 }
 
-// Keep motion optional and stop work once the hero leaves the viewport.
-const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-const animatedSections = [...document.querySelectorAll('.section-head, .service-card, .steps article, .parts-section .part, .contact-banner, .manifesto-title')];
-const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) if (entry.isIntersecting) {
-    entry.target.classList.add('is-visible');
-    revealObserver.unobserve(entry.target);
-  }
-}, { threshold: 0.08 }) : null;
-function updateMotion() {
-  document.documentElement.classList.toggle('reveal-enabled', !motionPreference.matches && !!revealObserver);
-  animatedSections.forEach(section => {
-    section.classList.add('reveal');
-    if (motionPreference.matches || !revealObserver) section.classList.add('is-visible');
-    else if (!section.classList.contains('is-visible')) revealObserver.observe(section);
-  });
-}
-updateMotion();
-motionPreference.addEventListener('change', updateMotion);
-const cinematicHero = document.querySelector('.cinematic-hero');
-if (cinematicHero) {
-  let heroInView = true;
-  let ticking = false;
-  if ('IntersectionObserver' in window) new IntersectionObserver(entries => {heroInView = entries[0].isIntersecting;}).observe(cinematicHero);
-  window.addEventListener('scroll', () => {
-    if (!ticking && heroInView && !motionPreference.matches && window.innerWidth > 760) {
-      ticking = true;
-      requestAnimationFrame(() => {
-        cinematicHero.style.setProperty('--truck-shift', `${Math.min(window.scrollY * 0.12, 75)}px`);
-        ticking = false;
-      });
-    }
-  }, { passive: true });
+export function mountDetails(route, signal, posts) {
+  const { html, title, description } = renderDetails(route, posts);
+  const app = document.querySelector('#app');
+  app.classList.add('detail-page');
+  app.innerHTML = html;
+  bindMenu(signal);
+  document.title = `${title} | КОМ-АВТО`;
+  document.querySelector('meta[name="description"]').content = description;
 }
