@@ -207,17 +207,11 @@
   .theme-parts .hero-copy h1 { max-width: 100%; font-size: clamp(2.45rem, 9.7vw, 6rem); }
   .back-to-story { margin-bottom: 20px; }
   .detail-hero .detail-actions { gap: 12px 17px; }
-  .theme-cargo .detail-media img { object-position: right center; }
 }
-@media (max-width: 600px) {
-  .theme-parts .detail-media img { object-position: center 42%; }
-  .theme-cargo .detail-media { height: clamp(260px, 72vw, 405px); }
-  .theme-cargo .detail-media img { object-position: center 12%; }
-}
-.theme-service.with-image { min-height: calc(100svh - var(--header)); }
-.theme-service .detail-media { position: absolute; height: auto; }
-.theme-service .detail-media img { object-position: center top; }
-.theme-service .detail-media::after {
+.service-hero.with-image { min-height: calc(100svh - var(--header)); }
+.service-hero .detail-media { position: absolute; height: auto; }
+.service-hero .detail-media img { object-position: var(--article-photo-x, 50%) top; }
+.service-hero .detail-media::after {
   background: linear-gradient(90deg, #080c12fa, #080c12e8 28%, #080c1280 49%, #080c120d 72%),
               linear-gradient(0deg, var(--night), transparent 28%);
 }
@@ -226,15 +220,21 @@
   .theme-service .hero-copy h1 { font-size: clamp(2.6rem, 5.8vw, 7rem); }
 }
 @media (max-width: 900px) {
-  .theme-service.with-image {
+  .service-hero.with-image {
     display: grid;
     align-items: end;
   }
-  .theme-service .hero-copy { padding-block: clamp(170px, 28svh, 330px) clamp(24px, 5svh, 52px); }
+  .service-hero .hero-copy { padding-block: clamp(170px, 28svh, 330px) clamp(24px, 5svh, 52px); }
   .theme-service .detail-media img { object-position: 66% top; }
-  .theme-service .detail-media::after {
+  .service-hero .detail-media::after {
     background: linear-gradient(0deg, var(--night) 5%, #080c12ed 25%, #080c12cf 47%, #080c1238 70%, transparent 92%),
                 linear-gradient(90deg, #080c1285, transparent 78%);
+  }
+  .service-hero:is(.theme-parts, .theme-cargo) .detail-media img {
+    height: auto;
+    max-height: 75%;
+    object-position: center top;
+    mask-image: linear-gradient(#000 56%, transparent);
   }
 }
 @media (max-width: 690px) {

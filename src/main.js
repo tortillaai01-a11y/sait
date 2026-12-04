@@ -92,7 +92,7 @@ const mail = (service) => `mailto:${email}?subject=${encodeURIComponent(service.
 function hero({ label, eyebrow = label, title, description, image, alt = '', theme }, actions = '') {
   const mobile = image && ['parts', 'service', 'cargo'].includes(theme) ? image.replace('.webp', '-detail-mobile.webp') : '';
   const art = image ? `<picture class="detail-media">
-    ${mobile ? `<source media="(max-width: 600px)" srcset="${imageUrl(mobile)}">` : ''}
+    ${mobile ? `<source media="(max-width: 900px)" srcset="${imageUrl(mobile)}">` : ''}
     <img src="${imageUrl(image)}" alt="${alt}" fetchpriority="high">
   </picture>` : '';
   return `<section class="detail-hero ${image ? 'with-image' : ''} ${mobile ? 'service-hero' : ''} theme-${theme}" aria-labelledby="page-title">
