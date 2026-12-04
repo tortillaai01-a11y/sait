@@ -9,6 +9,16 @@ const sections = [
 ];
 const scenes = ['parts', 'service', 'cargo'];
 
+export function messengerNote() {
+  return `<div class="messenger-note">
+    <p>Напишите нам в MAX или любой удобный вам мессенджер</p>
+    <ul class="messenger-list" aria-label="Мессенджеры">
+      <li class="messenger-primary"><img src="${imageUrl('messenger-max.svg')}" width="26" height="26" loading="lazy" alt="">MAX</li>
+      <li><img src="${imageUrl('messenger-whatsapp.svg')}" width="21" height="21" loading="lazy" alt="">WhatsApp</li>
+    </ul>
+  </div>`;
+}
+
 export function siteHeader(current = null) {
   const onHome = current === null;
   const contacts = onHome ? '#contacts' : page('contacts');

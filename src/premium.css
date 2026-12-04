@@ -274,7 +274,8 @@ h1 em, h2 em { color: var(--blue); font-style: normal; }
 .contact-summary { color: #dce5f7; line-height: 1.55; max-width: 59ch; }
 .contact-lead { margin-bottom: clamp(30px, 7vh, 82px); }
 .contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.contact-grid a { display: grid; align-content: start; gap: 10px; padding-block: 20px; border-top: 1px solid #edf6ff63; }
+.contact-grid > a, .contact-grid > .messenger-note { padding-block: 20px; border-top: 1px solid #edf6ff63; }
+.contact-grid > a { display: grid; align-content: start; gap: 10px; }
 .contact-grid a:hover { border-color: var(--blue); color: var(--blue); }
 .contact-grid span { font-size: .83rem; color: #b5c3db; }
 .contact-grid strong { font-size: clamp(1.05rem, 2vw, 1.55rem); }

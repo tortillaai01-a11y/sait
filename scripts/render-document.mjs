@@ -100,7 +100,8 @@ function structuredData(route, info, article) {
   if (article) {
     graph.push({ '@type': 'Article', headline: article.title, description: article.description,
       datePublished: article.date, author: { '@id': id }, publisher: { '@id': id },
-      image: [company.origin + '/images/' + info.image], mainEntityOfPage: canonical(route), inLanguage: 'ru' });
+      ...(info.image ? { image: [company.origin + '/images/' + info.image] } : {}),
+      mainEntityOfPage: canonical(route), inLanguage: 'ru' });
   }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 }
@@ -119,7 +120,7 @@ export function renderDocument(template, route, base = '/') {
     meta('name', 'robots', robots),
   ];
   if (route !== '404') tags.push(`<link rel="canonical" href="${canonical(route)}">`);
-  if (info.image) {
+  if (article || info.image) {
     tags.push(
       meta('property', 'og:type', article ? 'article' : 'website'),
       meta('property', 'og:locale', 'ru_RU'),
@@ -127,13 +128,13 @@ export function renderDocument(template, route, base = '/') {
       meta('property', 'og:title', info.title),
       meta('property', 'og:description', info.description),
       meta('property', 'og:url', canonical(route)),
-      meta('property', 'og:image', company.origin + '/images/' + info.image),
+      ...(info.image ? [meta('property', 'og:image', company.origin + '/images/' + info.image)] : []),
       ...(article ? [meta('property', 'article:published_time', article.date)] : [
         meta('property', 'og:image:type', 'image/jpeg'),
         meta('property', 'og:image:width', 1200),
         meta('property', 'og:image:height', 630),
       ]),
-      ...(info.alt ? [meta('property', 'og:image:alt', info.alt)] : []),
+      ...(info.image && info.alt ? [meta('property', 'og:image:alt', info.alt)] : []),
       `<script type="application/ld+json">${structuredData(route, info, article)}</script>`,
     );
   }

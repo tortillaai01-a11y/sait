@@ -19,12 +19,28 @@ test('all commercial routes expose their unique page metadata and content in the
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, name);
     assert.ok(html.includes('rel="canonical" href="' + company.origin + routePath(name) + '"'));
     assert.match(html, /name="robots" content="noindex, nofollow"/);
-    assert.match(html, /property="og:image" content="https:\/\/kom-avto\.ru\/images\//);
+    if (!name.startsWith('news/')) assert.match(html, /property="og:image" content="https:\/\/kom-avto\.ru\/images\//);
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     assert.ok(schema['@graph'].some((entry) => entry['@type'] === 'Organization' && entry.email === company.email));
   }
   assert.equal(new Set(titles).size, publicPages.length);
   assert.equal(new Set(descriptions).size, publicPages.length);
+});
+
+test('contacts show official messenger icons without unconfirmed links', () => {
+  for (const route of ['', 'contacts']) {
+    const html = pages.get(route);
+    const note = html.match(/<div class="messenger-note">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(note, route);
+    assert.match(note, /Напишите нам в MAX или любой удобный вам мессенджер/);
+    assert.match(note, /messenger-primary.*messenger-max\.svg/);
+    assert.match(note, /messenger-whatsapp\.svg/);
+    assert.doesNotMatch(note, /<(?:a|button)\b/);
+    for (const link of [company.servicePhone.href, company.cargoPhone.href, `mailto:${company.email}`]) {
+      assert.ok(html.includes(`href="${link}"`), route);
+    }
+  }
+  for (const html of pages.values()) assert.doesNotMatch(html, /https:\/\/t\.me\//);
 });
 
 test('the static home includes crawlable detail links and its no-script reading layout', () => {
@@ -99,12 +115,18 @@ test('one news feed links every static article, with only the latest three on th
     assert.equal(home.includes(`href="${path}"`), index < 3);
     assert.match(html, /property="og:type" content="article"/);
     assert.ok(html.includes(`datetime="${post.date}"`));
-    assert.ok(html.includes(`src="/images/${post.image}"`));
     assert.match(html, /Скопировать ссылку/);
     const { '@graph': graph } = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     const article = graph.find(item => item['@type'] === 'Article');
     assert.equal(article.datePublished, post.date);
-    assert.deepEqual(article.image, [`${company.origin}/images/${post.image}`]);
+    if (post.image) {
+      assert.ok(html.includes(`src="/images/${post.image}"`));
+      assert.deepEqual(article.image, [`${company.origin}/images/${post.image}`]);
+      assert.ok(html.includes(`property="og:image" content="${article.image[0]}"`));
+    } else {
+      assert.doesNotMatch(html, /class="news-article-hero with-cover"|property="og:image"/);
+      assert.equal(article.image, undefined);
+    }
     assert.equal(graph.find(item => item['@type'] === 'BreadcrumbList').itemListElement[1].item, `${company.origin}/news/`);
   }
 });

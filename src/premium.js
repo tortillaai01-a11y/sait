@@ -1,11 +1,11 @@
 import { bindChapterNavigation } from './chapter-navigation.js';
 import { chapters, filmPosition } from './cinematic-timeline.js';
 import { bindMasterFilm } from './master-film.js';
-import { bindMenu, imageUrl, page, siteFooter, siteHeader, videoUrl } from './site-navigation.js';
+import { bindMenu, imageUrl, messengerNote, page, siteFooter, siteHeader, videoUrl } from './site-navigation.js';
 import { address, company } from './company.js';
 import { newsSection } from './news.js';
 
-const { servicePhone, cargoPhone, telegram, email } = company;
+const { servicePhone, cargoPhone, email } = company;
 
 const scenes = [
   {
@@ -78,7 +78,7 @@ export function renderHome(posts) {
         <div class="contact-grid">
           <a href="${servicePhone.href}"><span>Запчасти и сервис</span><strong>${servicePhone.number}</strong></a>
           <a href="${cargoPhone.href}"><span>Грузоперевозки</span><strong>${cargoPhone.number}</strong></a>
-          <a href="${telegram}" target="_blank" rel="noopener noreferrer"><span>Написать нам</span><strong>Telegram</strong></a>
+          ${messengerNote()}
         </div>
         <div class="contact-extra"><a href="mailto:${email}">${email}</a><a href="${page('contacts')}" data-from-chapter="contacts">Все контакты</a></div>
       </section>

@@ -1,10 +1,10 @@
-import { base, bindMenu, imageUrl, page, siteFooter, siteHeader } from './site-navigation.js';
+import { base, bindMenu, imageUrl, messengerNote, page, siteFooter, siteHeader } from './site-navigation.js';
 import { address, company, directions, map } from './company.js';
 import { breadcrumbs, newsArticle, newsIndex } from './news.js';
 import { bindDetailFilm } from './detail-film.js';
 import { detailVideoUrl } from './site-paths.js';
 
-const { servicePhone, cargoPhone, email, telegram } = company;
+const { servicePhone, cargoPhone, email } = company;
 
 const services = {
   parts: {
@@ -168,7 +168,7 @@ function contactsContent() {
     <div class="channels">
       <div><h3>Запчасти и сервис</h3><a href="${servicePhone.href}">${servicePhone.number}</a><p>Подбор деталей, обслуживание и ремонт</p></div>
       <div><h3>Грузоперевозки</h3><a href="${cargoPhone.href}">${cargoPhone.number}</a><p>Расчёт стоимости и условия рейса</p></div>
-      <div><h3>Написать</h3><a href="mailto:${email}">${email}</a><p><a href="${telegram}" target="_blank" rel="noopener noreferrer">Telegram</a></p></div>
+      <div><h3>Написать</h3><a href="mailto:${email}">${email}</a>${messengerNote()}</div>
     </div>
   </section>
   <section class="office-zone">
@@ -185,7 +185,7 @@ function privacyContent() {
     <h2>Локальная версия сайта</h2>
     <p>В этой версии сайта отсутствуют формы отправки данных и аналитические счётчики. Ссылки на телефон и почту открывают приложения на вашем устройстве</p>
     <h2>Внешние сервисы</h2>
-    <p>При переходе в Telegram или Яндекс Карты действуют правила соответствующего сервиса</p>
+    <p>При переходе на Яндекс Карты действуют правила сервиса</p>
     <h2>Политика действующего сайта</h2>
     <p>Документ ООО «КомАвто» для посетителей kom-avto.ru доступен на действующем сайте</p>
     <a class="main-cta" href="${company.origin}/privacy" target="_blank" rel="noopener noreferrer">Открыть действующую политику</a>

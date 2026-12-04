@@ -15,13 +15,14 @@ const imageNames = new Set([
   'hero-truck.webp', 'parts-detail-mobile.webp', 'service-detail-mobile.webp',
   'hero-truck-detail-mobile.webp', 'service-workshop.webp', 'service-workshop-detail-mobile.webp',
   'detail-video-parts.webp', 'detail-video-service.webp', 'detail-video-cargo.webp',
-  'contact-road.webp', 'office-entrance.webp',
-  ...posts.map(post => post.image),
+  'contact-road.webp', 'office-entrance.webp', 'messenger-max.svg', 'messenger-whatsapp.svg',
+  ...posts.flatMap(post => post.image ? [post.image] : []),
 ]);
 const images = Object.fromEntries(await Promise.all([...imageNames].map(async (name) => {
   const data = await readFile(resolve(root, 'public/images', name));
   const extension = name.split('.').at(-1).toLowerCase();
-  return [name, `data:image/${extension === 'jpg' ? 'jpeg' : extension};base64,${data.toString('base64')}`];
+  const subtype = { jpg: 'jpeg', svg: 'svg+xml' }[extension] ?? extension;
+  return [name, `data:image/${subtype};base64,${data.toString('base64')}`];
 })));
 const movie = await readFile(resolve(root, 'public/video/master-web.mp4'));
 const detailMovies = Object.fromEntries(await Promise.all(['parts', 'service', 'cargo'].map(async (theme) => {

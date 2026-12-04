@@ -14,7 +14,7 @@ export function breadcrumbs(items) {
 
 function storyCards(posts, heading = 'h3') {
   return `<div class="news-grid">${posts.map(post => `<article class="news-card">
-      <img src="${imageUrl(post.image)}" alt="" loading="lazy" decoding="async" width="1280" height="720">
+      ${post.image ? `<img src="${imageUrl(post.image)}" alt="" loading="lazy" decoding="async" width="1280" height="720">` : ''}
       <div class="news-card-copy"><p class="news-meta">${publishDate(post)}</p>
         <${heading} class="news-card-title"><a href="${page(post.route)}">${escapeHtml(post.title)}</a></${heading}>
         <p>${escapeHtml(post.description.replace(/\.$/, ''))}</p>
@@ -40,8 +40,8 @@ export function newsIndex(posts) {
 
 export function newsArticle(post) {
   return `<article class="news-article">
-    <header class="news-article-hero">
-      <img src="${imageUrl(post.image)}" alt="${escapeHtml(post.imageAlt)}" fetchpriority="high">
+    <header class="news-article-hero${post.image ? ' with-cover' : ''}">
+      ${post.image ? `<img src="${imageUrl(post.image)}" alt="${escapeHtml(post.imageAlt)}" fetchpriority="high">` : ''}
       <div class="detail-wrap news-intro">
         ${breadcrumbs([['Новости', 'news'], [post.title]])}
         <p class="news-meta">${publishDate(post)} <span aria-hidden="true">·</span> КОМ-АВТО</p>

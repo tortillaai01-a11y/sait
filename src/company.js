@@ -4,7 +4,6 @@ export const company = {
   servicePhone: { number: '+7 (920) 014-00-62', href: 'tel:+79200140062' },
   cargoPhone: { number: '+7 (920) 293-33-59', href: 'tel:+79202933359' },
   email: 'Kom-avto52@yandex.ru',
-  telegram: 'https://t.me/Kom_Avto',
   city: 'Арзамас',
   street: 'ул. Калинина, 58',
   office: 'офис 108',
