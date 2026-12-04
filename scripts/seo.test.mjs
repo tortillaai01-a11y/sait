@@ -46,7 +46,7 @@ test('preview under a path prefix keeps links working without changing canonical
 });
 
 test('all pages have one digital transport footer and only cargo expands the document process', () => {
-  const status = 'Документы на включение в реестры экспедиторов и перевозчиков поданы';
+  const status = 'Включены в реестр перевозчиков и реестр экспедиторов';
   for (const route of [...publicPages, 'privacy', '404']) {
     const html = pages.get(route) ?? renderDocument(template, route);
     assert.equal((html.match(/class="foot-digital"/g) ?? []).length, 1, route);
@@ -55,6 +55,19 @@ test('all pages have one digital transport footer and only cargo expands the doc
     assert.ok(html.includes(status), route);
     assert.equal(html.includes('id="documents"'), route === 'cargotransportation');
   }
+});
+
+test('service pages declare only their chapter and keep a static image without loading video', () => {
+  for (const [route, chapter] of [['parts', 'parts'], ['truckrepairs', 'service'], ['cargotransportation', 'cargo']]) {
+    const html = pages.get(route);
+    assert.deepEqual([...html.matchAll(/data-detail-clip="([^"]+)"/g)].map(([,name]) => name), [chapter]);
+    const video = html.match(/<video[^>]*>/g);
+    assert.equal(video.length, 1, route);
+    assert.match(video[0], /muted playsinline preload="none"/);
+    assert.doesNotMatch(video[0], /\bsrc=/);
+  }
+  assert.match(pages.get('truckrepairs'), /srcset="\/images\/service-workshop-detail-mobile\.webp"/);
+  for (const route of ['', 'news', 'contacts']) assert.doesNotMatch(pages.get(route), /data-detail-clip/);
 });
 
 test('sitemap covers every canonical page and the 404 page is not canonical', () => {

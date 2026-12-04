@@ -35,7 +35,7 @@ export function siteFooter(onHome = false) {
     ${onHome ? '<a href="#parts">Наверх</a>' : ''}
     <div class="foot-digital">
       <p><strong>Цифровые перевозки</strong> <span>ЭДО · ЭПД · ГИС ЭПД · ГосЛог</span></p>
-      <p>Документы на включение в реестры экспедиторов и перевозчиков поданы</p>
+      <p>Включены в реестр перевозчиков и реестр экспедиторов</p>
     </div>
   </div></footer>`;
 }

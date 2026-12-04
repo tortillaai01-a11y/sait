@@ -1,6 +1,7 @@
 import { base, bindMenu, imageUrl, page, siteFooter, siteHeader } from './site-navigation.js';
 import { address, company, directions, map } from './company.js';
 import { breadcrumbs, newsArticle, newsIndex } from './news.js';
+import { bindDetailFilm } from './detail-film.js';
 
 const { servicePhone, cargoPhone, email, telegram } = company;
 
@@ -33,7 +34,7 @@ const services = {
   },
   truckrepairs: {
     label: 'Грузовой автосервис', eyebrow: 'Арзамас и район', title: 'Грузовой<br><em>автосервис</em>',
-    image: 'service.webp', theme: 'service', alt: 'Механик работает с двигателем грузового автомобиля',
+    image: 'service-workshop.webp', theme: 'service', alt: 'Механик обслуживает двигатель грузовика под поднятой кабиной',
     description: 'Диагностика и ремонт грузовиков в Арзамасе. Если пропала тяга, появился шум или загорелась ошибка, опишите симптомы при записи. При необходимости обсудим выезд по Арзамасу и району',
     benefit: 'По результатам осмотра объясняем, что вызвало неисправность, какие работы нужны и какие детали могут потребоваться',
     phone: servicePhone, action: 'Записаться в сервис', subject: 'Запись в грузовой сервис',
@@ -94,7 +95,7 @@ function hero({ label, eyebrow = label, title, description, image, alt = '', the
     ${mobile ? `<source media="(max-width: 600px)" srcset="${imageUrl(mobile)}">` : ''}
     <img src="${imageUrl(image)}" alt="${alt}" fetchpriority="high">
   </picture>` : '';
-  return `<section class="detail-hero ${image ? 'with-image' : ''} theme-${theme}" aria-labelledby="page-title">
+  return `<section class="detail-hero ${image ? 'with-image' : ''} ${mobile ? 'service-hero' : ''} theme-${theme}" aria-labelledby="page-title">
     ${art}
     <div class="detail-wrap hero-copy">
       ${label && theme !== 'legal' ? breadcrumbs([[label]]) : `<a class="back-to-story" href="${base}">На главную</a>`}
@@ -117,6 +118,7 @@ function relatedLinks(activeRoute) {
 }
 
 function serviceContent(service, route) {
+  const { theme, image } = service;
   return `${hero(service, `<div class="detail-actions">
     <a class="main-cta" href="${service.phone.href}">${service.action}</a>
     <a class="detail-link" href="#services">Посмотреть услуги</a>
@@ -126,10 +128,13 @@ function serviceContent(service, route) {
     <dl class="service-list">${service.items.map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join('')}</dl>
   </section>
   <section class="process-zone">
-    <div class="process-photo" aria-hidden="true"><img src="${imageUrl(service.image)}" loading="lazy" alt=""></div>
-    <div class="detail-wrap detail-section">
+    <div class="detail-wrap detail-section process-layout">
       <h2>Как начать</h2>
-      <ol class="process-list">${service.steps.map(([title, text], index) => `<li><span aria-hidden="true">0${index + 1}</span><h3>${title}</h3><p>${text}</p></li>`).join('')}</ol>
+      <div class="process-shot shot-${theme}" data-detail-clip="${theme}" aria-hidden="true">
+        <img src="${imageUrl(image)}" loading="lazy" decoding="async" alt="">
+        <video muted playsinline preload="none" disablepictureinpicture></video>
+      </div>
+      <ol class="process-list">${service.steps.map(([title, text], index) => `<li><span aria-hidden="true">0${index + 1}</span><div><h3>${title}</h3><p>${text}</p></div></li>`).join('')}</ol>
     </div>
   </section>
   ${route === 'cargotransportation' ? `<section id="documents" class="detail-wrap detail-section split-section">
@@ -231,6 +236,7 @@ export function mountDetails(route, signal, posts) {
   app.classList.add('detail-page');
   app.innerHTML = html;
   bindMenu(signal);
+  bindDetailFilm(signal);
   document.title = `${title} | КОМ-АВТО`;
   document.querySelector('meta[name="description"]').content = description;
 }

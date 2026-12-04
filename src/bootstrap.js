@@ -1,5 +1,6 @@
 import { base, bindMenu, page } from './site-navigation.js';
 import { bindArticleShare } from './article-share.js';
+import { bindDetailFilm } from './detail-film.js';
 
 const importedRoute = location.hash.match(/^#page=(parts|truckrepairs|cargotransportation|contacts|privacy)$/)?.[1];
 const { signal } = new AbortController();
@@ -10,4 +11,5 @@ if (importedRoute && location.pathname === base) {
 } else {
   bindMenu(signal);
   bindArticleShare(signal);
+  bindDetailFilm(signal);
 }

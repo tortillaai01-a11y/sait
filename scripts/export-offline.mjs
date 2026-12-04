@@ -13,7 +13,8 @@ const posts = await loadNews();
 const imageNames = new Set([
   'logo-white.png', 'logo-emblem.png', 'favicon-emblem.png', 'parts.webp', 'service.webp',
   'hero-truck.webp', 'parts-detail-mobile.webp', 'service-detail-mobile.webp',
-  'hero-truck-detail-mobile.webp', 'contact-road.webp', 'office-entrance.webp',
+  'hero-truck-detail-mobile.webp', 'service-workshop.webp', 'service-workshop-detail-mobile.webp',
+  'contact-road.webp', 'office-entrance.webp',
   ...posts.map(post => post.image),
 ]);
 const images = Object.fromEntries(await Promise.all([...imageNames].map(async (name) => {
